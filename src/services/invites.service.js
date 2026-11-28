@@ -98,10 +98,11 @@ function grantMultiple(count = 3, account, options) {
  */
 function generate(options = {}) {
 	let code;
+	const maxUses = options.maxUses || 1;
 
 	// Generate a unique invite code that is valid
 	do {
-		code = generateTypeableCode(6);
+		code = generateTypeableCode(8);
 	} while (!code || validate(code));
 
 	// Calculate validation duration in seconds
@@ -112,7 +113,7 @@ function generate(options = {}) {
 	// Store the invite code in the database
 	userdataDriver.addInviteCode(
 		code,
-		options.maxUses || 1,
+		maxUses,
 		validationDurationSeconds,
 		expireDateSeconds,
 		options.systemInvite || false,
