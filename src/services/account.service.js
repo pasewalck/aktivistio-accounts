@@ -298,8 +298,8 @@ function getAllOfRole(role) {
  * @param {Account} account - The account.
  * @param {PasswordResetChannels} resetChannel - The channel to use for reset link.
  */
-function createRecoveryActionLink(account, resetChannel) {
-	const actionToken = createActionToken(ActionTokenTypes.PASSWORD_RESET, 60 * 15, {
+function createRecoveryActionLink(account, resetChannel, lifeTimeSeconds = 60 * 15) {
+	const actionToken = createActionToken(ActionTokenTypes.PASSWORD_RESET, lifeTimeSeconds, {
 		resetChannel,
 		accountId: account.id,
 	});
@@ -311,7 +311,7 @@ function createRecoveryActionLink(account, resetChannel) {
  * @param {PasswordResetChannels} resetChannel - The channel to use for reset link.
  * @param {number} lifeTimeSeconds
  */
-function createSetupActionLink(account, resetChannel, lifeTimeSeconds = 60 * 15) {
+function createSetupActionLink(account, resetChannel, lifeTimeSeconds = 60 * 60 * 24 * 7) {
 	const actionToken = createActionToken(ActionTokenTypes.ACCOUNT_SETUP, lifeTimeSeconds, {
 		resetChannel,
 		accountId: account.id,
