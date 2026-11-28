@@ -698,7 +698,8 @@ export default {
 
 		const link = accountService.actionLink.createRecoveryLink(
 			accountService.find.withId(data.id),
-			PasswordResetChannels.ADMIN
+			PasswordResetChannels.ADMIN,
+			60 * 60 * 24
 		);
 		mailService.send.recoveryLink(link, data.email, res.locals);
 
