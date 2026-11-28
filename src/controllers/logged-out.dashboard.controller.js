@@ -183,7 +183,7 @@ export default {
 				auditService.appendAuditLog(account, AuditActionType.PASSWORD_RECOVERY_WITH_TOKEN_COMPLETE);
 				break;
 			case PasswordResetChannels.ADMIN:
-				auditService.appendAuditLog(account, AuditActionType.PASSWORD_RECOVERY_WITH_TOKEN_COMPLETE);
+				auditService.appendAuditLog(account, AuditActionType.PASSWORD_RECOVERY_GRANTED_BY_ADMIN_COMPLETE);
 				break;
 			default:
 				break;
