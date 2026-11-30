@@ -20,6 +20,7 @@
 		"format": "prettier --write .",
 		"test": "vitest",
 		"test-run": "vitest --run",
+		"version:verify": "node scripts/release-check.mjs",
 		"prepare": "husky",
 		"release": "vitest --run && node scripts/release-do.mjs"
 	},
