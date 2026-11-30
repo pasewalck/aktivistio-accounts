@@ -21,7 +21,7 @@
 		"test": "vitest",
 		"test-run": "vitest --run",
 		"prepare": "husky",
-		"release": "vitest --run && node scripts/release.mjs"
+		"release": "vitest --run && node scripts/release-do.mjs"
 	},
 	"lint-staged": {
 		"*.js": [
