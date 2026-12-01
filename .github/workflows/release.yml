@@ -35,15 +35,6 @@ jobs:
       - run: pnpm test
       - run: pnpm run version:verify
 
-      - name: tag
-        if: github.event_name == 'push'
-        run: |
-          V="v$(jq -r .version package.json)"
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a "$V" -m "$V"
-          git push origin "$V"
-
       - name: release
         if: github.event_name == 'push'
         env:

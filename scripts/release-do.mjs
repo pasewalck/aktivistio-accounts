@@ -61,10 +61,20 @@ if (!target) fail(`cannot bump "${current}" by ${action}`);
 const tag = `v${target}`;
 
 const proceed = await confirm({
-	message: `Commit ${tag} on ${branch}, merge ${branch} into main, and push main to ${remotes.join(', ')}?`,
+	message: `Commit ${tag} on ${branch}, merge ${branch} into main, and push main + ${tag} to ${remotes.join(', ')}?`,
 	default: true,
 });
 if (!proceed) fail('aborted');
+
+const primary = remotes.includes('origin') ? 'origin' : remotes[0];
+
+try {
+	git(['fetch', '--all', '--prune']);
+} catch (e) {
+	fail(`git fetch failed — cannot verify remotes before releasing\n${detail(e)}`);
+}
+
+if (git(['tag', '--list', tag])) fail(`tag ${tag} already exists — bump the version further or delete the tag first`);
 
 run('pnpm', ['version', action, '--no-git-tag-version', '--silent']);
 const after = pkgVersion();
@@ -79,14 +89,6 @@ try {
 }
 git(['commit', '-m', `chore: release ${tag}`]);
 log(`Committed bump on ${branch}`);
-
-const primary = remotes.includes('origin') ? 'origin' : remotes[0];
-
-try {
-	git(['fetch', '--all', '--prune']);
-} catch (e) {
-	fail(`git fetch failed — cannot verify remotes before merging\n${detail(e)}`);
-}
 
 let onMain = false;
 let mergeInProgress = false;
@@ -117,26 +119,43 @@ try {
 	mergeInProgress = false;
 	log(`Merged ${branch} into main`);
 
+	git(['tag', '-a', tag, '-m', tag, 'main']);
+	log(`Tagged ${tag} on main`);
+
+	const refs = ['main', `refs/tags/${tag}`];
 	const failed = [];
 	for (const remote of remotes) {
 		try {
-			git(['push', remote, 'main']);
-			log(`✓ pushed main to ${remote}`);
+			git(['push', '--atomic', remote, ...refs]);
+			log(`✓ pushed main and ${tag} to ${remote}`);
 		} catch (e) {
-			failed.push(remote);
-			console.error(`✗ pushing main to ${remote} failed`);
-			if (e.stderr) console.error(e.stderr);
+			if (!/does not support --atomic push/i.test(e.stderr)) {
+				failed.push(remote);
+				console.error(`✗ pushing main and ${tag} to ${remote} failed`);
+				if (e.stderr) console.error(e.stderr);
+				continue;
+			}
+
+			try {
+				git(['push', remote, ...refs]);
+				log(`✓ pushed main and ${tag} to ${remote} (without --atomic)`);
+			} catch (retryError) {
+				failed.push(remote);
+				console.error(`✗ pushing main and ${tag} to ${remote} failed`);
+				if (retryError.stderr) console.error(retryError.stderr);
+			}
 		}
 	}
 
 	if (failed.length > 0) {
 		throw new Error(
-			`push failed for: ${failed.join(', ')} — main is merged locally; run "git push <remote> main" after fixing`
+			`push failed for: ${failed.join(', ')} — main and ${tag} are merged/tagged locally; ` +
+				`run "git push --atomic <remote> main refs/tags/${tag}" after fixing`
 		);
 	}
 
-	log(`Released ${tag}: main pushed to ${remotes.join(', ')}`);
-	log('Tags and GitHub releases are created by the release workflow on origin.');
+	log(`Released ${tag}: main and tag pushed to ${remotes.join(', ')}`);
+	log('The GitHub release is created by the release workflow on origin.');
 } catch (e) {
 	if (mergeInProgress) {
 		try {
