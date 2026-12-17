@@ -20,6 +20,7 @@ export default {
 	 * @param {Boolean} [options.includeExclusiveLocked=false] - Include (only) locked invites (valid but not yet active)
 	 * @param {Boolean} [options.includeExclusiveSystem=false] - Include (only) system invites
 	 * @param {Boolean} [options.includeExpired=false] - Include expired invites
+	 * @param {Boolean} [options.includeConsumed=false] - Include fully consumed invites
 	 * @returns {Array<Invite>} - An array of Invite objects matching the filters
 	 */
 	getInvites: (options = {}) => {
@@ -28,6 +29,7 @@ export default {
 			includeExclusiveLocked = false,
 			includeExclusiveSystem = false,
 			includeExpired = false,
+			includeConsumed = false,
 		} = options;
 
 		let sql = `
@@ -35,7 +37,7 @@ export default {
                    invites.code,
                    invites.uses,
                    invites.max_uses as maxUses,
-                   invites.last_use as maxUse,
+                   invites.last_use as lastUse,
                    invites.expire_date as expireDate,
                    invites.label,
                    invites.system_invite as systemInvite,
@@ -50,6 +52,10 @@ export default {
             LEFT JOIN accounts ON accounts.id = account_invites.id
             WHERE 1=1
         `;
+
+		if (!includeConsumed) {
+			sql += ` AND invites.uses < invites.max_uses`;
+		}
 
 		if (!includeExclusiveSystem) {
 			sql += ` AND invites.system_invite = 0`;
@@ -83,7 +89,7 @@ export default {
 				invite.uses,
 				invite.maxUses,
 				invite.expireDate,
-				invite.maxUse,
+				invite.lastUse,
 				invite.accountId
 					? new Account(invite.accountId, invite.username, invite.roleId, invite.isActive, invite.lastLogin)
 					: null,
@@ -106,7 +112,7 @@ export default {
                    invites.code,
                    invites.uses,
                    invites.max_uses as maxUses,
-                   invites.last_use as maxUse,
+                   invites.last_use as lastUse,
                    invites.expire_date as expireDate,
                    invites.label,
                    invites.system_invite as systemInvite,
@@ -120,6 +126,7 @@ export default {
             LEFT JOIN account_invites ON invites.code = account_invites.code
             LEFT JOIN accounts ON accounts.id = account_invites.id
             WHERE invites.code = ?
+              AND invites.uses < invites.max_uses
         `;
 		const invite = db.prepare(sql).get(code);
 
@@ -131,7 +138,7 @@ export default {
 			invite.uses,
 			invite.maxUses,
 			invite.expireDate,
-			invite.maxUse,
+			invite.lastUse,
 			invite.accountId
 				? new Account(invite.accountId, invite.username, invite.roleId, invite.isActive, invite.lastLogin)
 				: null,
@@ -589,12 +596,12 @@ export default {
 	},
 
 	/**
-	 * @description Consumes a user invite by decrementing its usage count. If the usage count reaches zero, the invite is deleted from the database.
+	 * @description Consumes a user invite by incrementing its usage count. Once the usage count reaches max_uses, the invite is deleted from the database.
 	 * @param {String} code - The invite code to consume.
 	 */
 	consumeInviteCode: (code) => {
-		db.prepare('UPDATE invites SET uses = uses + 1 WHERE code = ?').run(code);
-		db.prepare("UPDATE invites SET last_use = strftime('%s', 'now') WHERE code = ?").run(code);
+		db.prepare("UPDATE invites SET uses = uses + 1, last_use = strftime('%s', 'now') WHERE code = ?").run(code);
+		db.prepare('DELETE FROM invites WHERE code = ? AND uses >= max_uses').run(code);
 	},
 
 	/**
@@ -705,6 +712,14 @@ function regularCleanup() {
         WHERE expire_date IS NOT NULL AND expire_date < ?
     `
 	).run(now);
+
+	// Clean up fully consumed invites
+	db.prepare(
+		`
+        DELETE FROM invites
+        WHERE uses >= max_uses
+    `
+	).run();
 
 	// Clean up unused or expired email invite requests
 	db.prepare(
