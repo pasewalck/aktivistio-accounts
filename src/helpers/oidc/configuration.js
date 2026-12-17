@@ -3,6 +3,7 @@ import logger from '../logger.js';
 import secretService from '../../services/secret.service.js';
 import { emulatedEjs } from '../ejs-render.js';
 import env from '../env.js';
+import { version } from '../version.js';
 import { assembleUrl, extendUrl } from '../url.js';
 import { generateAsciiSecret } from '../../helpers/generate-secrets.js';
 import { ClientError, InternalError, UnexpectedClientError } from '../../models/errors.js';
@@ -31,6 +32,8 @@ function render(path, data, title, ctx) {
 			logo: env.APPLICATION_LOGO,
 		},
 		account: null,
+		version: version,
+		supportEmail: env.SUPPORT_EMAIL,
 		...ctx.res.locals,
 		...data,
 	});

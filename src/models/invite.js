@@ -11,17 +11,17 @@ export class Invite {
 	 * @param {number} uses - Number of times the invite has been used.
 	 * @param {number} maxUses - Maximum number of times the invite can be used.
 	 * @param {number|null} expireDate - Unix timestamp when the invite expires (null if never expires).
-	 * @param {number|null} maxUse - Not sure what this is, need clarification.
+	 * @param {number|null} lastUse - Unix timestamp when the invite was last used (null if never used).
 	 * @param {import('./accounts.js')|null} linkedAccount - The account that created this invite (null for system invites).
 	 * @param {boolean} systemInvite - Whether this is a system-wide invite.
 	 */
-	constructor(code, createDate, uses, maxUses, expireDate, maxUse, linkedAccount, systemInvite) {
+	constructor(code, createDate, uses, maxUses, expireDate, lastUse, linkedAccount, systemInvite) {
 		this.code = code;
 		this.createDate = createDate;
 		this.uses = uses;
 		this.maxUses = maxUses;
 		this.expireDate = expireDate;
-		this.maxUse = maxUse;
+		this.lastUse = lastUse;
 		this.linkedAccount = linkedAccount;
 		this.systemInvite = systemInvite;
 	}
