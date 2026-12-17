@@ -42,6 +42,7 @@ export default {
 	APPLICATION_LOGO: `configuration/${load('APP_LOGO', { default: 'app-logo.jpeg' })}`,
 	BASE_URL: new URL(load('BASE_URL', { default: 'http://localhost:3000', warning: true })),
 	PORT: load('PORT', { default: 3000, parse: Number }),
+	SUPPORT_EMAIL: load('SUPPORT_EMAIL', { default: null }),
 	RATE_LIMITER: {
 		USE_GLOBAL_PROTECTION: load('USE_GLOBAL_PROTECTION_RATE_LIMITER', {
 			default: false,

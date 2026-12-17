@@ -7,16 +7,17 @@ Values are trimmed of surrounding whitespace. Unset variables fall back to the d
 > IMPORTANT:
 > For production, do **not** keep database encryption keys in a `.env` file. See [SECURITY.md](./SECURITY.md#database-security) for the recommended approach.
 
-For the logo and consent texts referenced by `APP_LOGO` and used at registration, see [Configuration Directory](./configuration.md).
+For the logo and consent texts referenced by `APP_LOGO` and used at registration, see [Configuration Directory](./configuration-dir.md).
 
 ## Application
 
-| Variable   | Config key         | Default                 | Description                                                                                                                                                                                                                                   |
-| ---------- | ------------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_NAME` | `APPLICATION_NAME` | `Unnamed Application`   | Public application name. Used in page titles, emails, the OIDC provider metadata, and as the TOTP issuer.                                                                                                                                     |
-| `APP_LOGO` | `APPLICATION_LOGO` | `app-logo.jpeg`         | File name **relative to `configuration/`**. The code prepends `configuration/`, so `APP_LOGO=my-logo.png` resolves to `configuration/my-logo.png`. Used as the email logo attachment. See [Configuration Directory](./configuration.md#logo). |
-| `BASE_URL` | `BASE_URL`         | `http://localhost:3000` | Absolute URL the app is served from. Used for the OIDC issuer, OIDC callback, redirects, invite/recovery links, and email links. Must be a valid URL. Logs a warning when unset.                                                              |
-| `PORT`     | `PORT`             | `3000`                  | TCP port the Express server listens on.                                                                                                                                                                                                       |
+| Variable        | Config key         | Default                 | Description                                                                                                                                                                                                                                       |
+| --------------- | ------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_NAME`      | `APPLICATION_NAME` | `Unnamed Application`   | Public application name. Used in page titles, emails, the OIDC provider metadata, and as the TOTP issuer.                                                                                                                                         |
+| `APP_LOGO`      | `APPLICATION_LOGO` | `app-logo.jpeg`         | File name **relative to `configuration/`**. The code prepends `configuration/`, so `APP_LOGO=my-logo.png` resolves to `configuration/my-logo.png`. Used as the email logo attachment. See [Configuration Directory](./configuration-dir.md#logo). |
+| `BASE_URL`      | `BASE_URL`         | `http://localhost:3000` | Absolute URL the app is served from. Used for the OIDC issuer, OIDC callback, redirects, invite/recovery links, and email links. Must be a valid URL. Logs a warning when unset.                                                                  |
+| `PORT`          | `PORT`             | `3000`                  | TCP port the Express server listens on.                                                                                                                                                                                                           |
+| `SUPPORT_EMAIL` | `SUPPORT_EMAIL`    | — (none)                | Optional support email address. When set, a Support button in the footer opens a `mailto:` link to this address. When unset, the button is hidden.                                                                                                |
 
 Examples:
 
@@ -25,6 +26,7 @@ APP_NAME=Aktivistio Accounts
 APP_LOGO=app-logo.jpeg
 BASE_URL=https://accounts.example.org
 PORT=3000
+SUPPORT_EMAIL=support@example.org
 ```
 
 ## Rate limiting
@@ -151,6 +153,7 @@ APP_NAME=Example Accounts
 APP_LOGO=app-logo.jpeg
 BASE_URL=http://localhost:3000
 PORT=3000
+SUPPORT_EMAIL=support@example.org
 
 # Cookies and proxy
 IS_SECURE=false

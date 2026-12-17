@@ -640,6 +640,10 @@
 			"settings_icon_alt": "Einstellungssymbol",
 			"logout": "Abmelden",
 			"logout_icon_alt": "Abmeldesymbol"
+		},
+		"footer": {
+			"support": "Support",
+			"version": "v%s"
 		}
 	},
 	"language": {},

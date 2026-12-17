@@ -47,6 +47,7 @@ app.locals = {
 	account: null,
 	appUsesLauncher: env.USE_LAUNCHER,
 	version: version,
+	supportEmail: env.SUPPORT_EMAIL,
 };
 
 logger.debug('Initializing i18n for internationalization');

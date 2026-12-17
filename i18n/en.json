@@ -642,6 +642,10 @@
 			"settings_icon_alt": "Settings Icon",
 			"logout": "Logout",
 			"logout_icon_alt": "Logout Icon"
+		},
+		"footer": {
+			"support": "Support",
+			"version": "v%s"
 		}
 	},
 	"widget": {
