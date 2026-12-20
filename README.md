@@ -4,8 +4,6 @@ The project **Aktivistio Accounts** implements an account system and management 
 
 This project heavily relies on the [node-oidc-provider](https://github.com/panva/node-oidc-provider) module for OAuth 2.0 functionality.
 
-This project was designed and is maintained by Aktivistek. It is used in their aktivismus.org ecosystem.
-
 You might wonder: **Why this and not Keycloak (and alike projects)?**
 
 Keycloak and many alike projects provide an amazing and open-source identity and access management system. The reason we decided to write our own software that does similar things is that software out there was missing key features such as invite codes and the desired user recovery system. By writing our own software, we were able to implement (somewhat specific) features the way we wanted and needed.
