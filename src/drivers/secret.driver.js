@@ -12,7 +12,7 @@ doMigrations(db, [secretMigration000]);
  * @returns {Array<{}>} - An array of secret values
  */
 function getEntries(name) {
-	return db.prepare('SELECT value, created FROM secrets WHERE name = ? ORDER BY created DESC').all(name);
+	return db.prepare('SELECT value, created FROM secrets WHERE name = ? ORDER BY created DESC, id DESC').all(name);
 }
 
 /**
