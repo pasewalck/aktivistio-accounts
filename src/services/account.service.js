@@ -37,7 +37,9 @@ function findWithId(id) {
  */
 async function checkLogin(username, password) {
 	const passwordHash = userdataDriver.getAccountPasswordHashWithUsername(username);
-	return passwordHash && (await isHashValid(password, passwordHash)) ? findWithUsername(username) : false;
+	if (!passwordHash || !(await isHashValid(password, passwordHash))) return false;
+	const account = findWithUsername(username);
+	return account && account.isActive ? account : false;
 }
 
 /**

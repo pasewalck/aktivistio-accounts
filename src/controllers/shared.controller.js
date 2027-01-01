@@ -103,6 +103,7 @@ export default {
 		} else {
 			// Check the provided username and password against the account service
 			let account = await accountService.checkLogin(data.username, data.password);
+			if (account && !account.isActive) account = false;
 			if (account) {
 				// If the account has two-factor authentication enabled
 				if (accountService.twoFactorAuth.get(account) != null) {
@@ -182,8 +183,7 @@ export default {
 
 			// Retrieve the account for account id from account service.
 			let account = accountService.find.withId(accountId);
-			if (account == null) {
-				// This should never be triggered, as two factor validation is already done in validators!
+			if (account == null || !account.isActive) {
 				throw new UnexpectedClientError(res.__('validation.account.not_found_by_id'));
 			}
 

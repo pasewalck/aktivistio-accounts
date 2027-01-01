@@ -10,9 +10,10 @@ export default [
 		.escape()
 		.isInt()
 		.withMessage(localize('validation.two_factor.token.format_invalid'))
-		.custom((value, { req }) =>
-			accountService.twoFactorAuth.check(accountService.find.withId(req.session.twoFactorLogin?.accountId), value)
-		)
+		.custom((value, { req }) => {
+			const account = accountService.find.withId(req.session.twoFactorLogin?.accountId);
+			return !!account?.isActive && accountService.twoFactorAuth.check(account, value);
+		})
 		.withMessage(localize('validation.two_factor.token.verification_failed')),
 	body('twoFactorLoginToken')
 		.notEmpty()
