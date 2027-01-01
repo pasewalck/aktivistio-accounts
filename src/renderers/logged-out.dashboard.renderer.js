@@ -2,6 +2,7 @@ import { generateRecoveryToken } from '../helpers/recovery-token-string.js';
 import { marked } from 'marked';
 import { existsSync, readFileSync } from 'fs';
 import env from '../helpers/env.js';
+import logger from '../helpers/logger.js';
 
 /**
  * @typedef {import("express").Request} Request
@@ -38,13 +39,21 @@ export default {
 	 * @param {JSON} [errors] - Any validation errors to display (optional).
 	 */
 	initAccountPageConsent: async (res, isRegister, formData = {}, errors = {}) => {
+		let consents = '';
+		const consentPath = `configuration/${res.getLocale()}.consent.md`;
+
+		try {
+			if (existsSync(consentPath)) {
+				consents = await marked(readFileSync(consentPath, 'utf8'));
+			}
+		} catch (error) {
+			logger.warn(`Unable to load consent text "${consentPath}": ${error.message}`);
+		}
+
 		return res.render('pages/logged-out/init/consent', {
 			title: res.__('auth.register.head_title'),
 			formData: formData,
-			// TODO: Handle consent text in a more robust way
-			consents: existsSync(`configuration/${res.getLocale()}.consent.md`)
-				? await marked(readFileSync(`configuration/${res.getLocale()}.consent.md`).toString())
-				: '',
+			consents: consents,
 			errors: errors,
 			isRegister: isRegister,
 			layout: 'layouts/centered',
