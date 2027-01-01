@@ -36,6 +36,17 @@ async function getInteractionDetailsNullable(req, res) {
 }
 
 /**
+ * @description Regenerates the Express session to prevent session fixation.
+ * @param {Request} req - The HTTP request object.
+ */
+async function regenerateSession(req) {
+	if (typeof req.session?.regenerate !== 'function') return;
+	await new Promise((resolve, reject) => {
+		req.session.regenerate((error) => (error ? reject(error) : resolve()));
+	});
+}
+
+/**
  * @description Handles the login process by finishing the interaction or setting the provider session and redirecting the user.
  * @param {Response} res - The HTTP response object.
  * @param {Request} req - The HTTP request object.
@@ -95,6 +106,7 @@ export default {
 			if (account) {
 				// If the account has two-factor authentication enabled
 				if (accountService.twoFactorAuth.get(account) != null) {
+					await regenerateSession(req);
 					// Generate a unique token for the two-factor login session
 					let token = crypto.randomUUID();
 					req.session.twoFactorLogin = {
@@ -106,6 +118,7 @@ export default {
 					sharedRenderer.twoFactorAuth(res, interactionDetails, token);
 				} else {
 					// If no two-factor authentication, proceed with the login
+					await regenerateSession(req);
 					await doLogin(res, req, interactionDetails, account.id);
 				}
 			} else {
@@ -176,8 +189,10 @@ export default {
 
 			// Verify the provided token against account secret
 			if (accountService.twoFactorAuth.check(account, data.token)) {
-				// If the token is valid, proceed with the login
-				doLogin(res, req, interactionDetails, accountId);
+				// If the token is valid, clear the pending 2FA state, regenerate the session and proceed with the login
+				delete req.session.twoFactorLogin;
+				await regenerateSession(req);
+				await doLogin(res, req, interactionDetails, accountId);
 			} else {
 				// If the token is invalid, throw an error
 				//This should never be triggered, as two factor validation is already done in validators!

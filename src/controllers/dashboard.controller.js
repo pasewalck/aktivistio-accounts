@@ -716,7 +716,12 @@ export default {
 	 */
 	logoutPost: async (req, res) => {
 		const session = await provider.Session.get(provider.createContext(req, res));
-		session.destroy();
+		await session.destroy();
+
+		if (req.session) {
+			delete req.session.twoFactorLogin;
+			await new Promise((resolve) => req.session.destroy(() => resolve()));
+		}
 
 		res.redirect(extendUrl(env.BASE_URL, 'login').href);
 	},

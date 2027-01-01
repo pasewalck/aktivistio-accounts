@@ -29,6 +29,7 @@ const shortSessionMiddleware = session({
 	cookie: {
 		secure: env.IS_SECURE_CONTEXT, // Use secure cookies in secure contexts
 		httpOnly: true, // Prevent client-side JavaScript from accessing the cookie
+		sameSite: 'lax', // Mitigate CSRF for session cookies
 		maxAge: 10 * 60 * 1000, // Session timeout set to 10 minutes
 	},
 	name: 'express-session', // Name of the session cookie
@@ -36,8 +37,8 @@ const shortSessionMiddleware = session({
 		lifeTime: 120,
 		graceTime: 2,
 	}),
-	resave: true, // Save session even if it was not modified
-	saveUninitialized: true, // Save uninitialized sessions
+	resave: false, // Do not rewrite unchanged sessions
+	saveUninitialized: false, // Do not persist anonymous sessions
 	proxy: env.IS_BEHIND_PROXY, // Trust the proxy if the app is behind one
 });
 
