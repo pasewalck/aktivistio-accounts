@@ -1,4 +1,5 @@
 import { doubleCsrf } from 'csrf-csrf';
+import { randomUUID } from 'node:crypto';
 import secretService from '../services/secret.service.js';
 import { generateAsciiSecret } from '../helpers/generate-secrets.js';
 import { ClientError } from '../models/errors.js';
@@ -11,22 +12,34 @@ const secrets = await secretService.getEntries('CSRF_SECRET', () => generateAsci
 });
 
 /**
+ * @description Returns a stable session-bound identifier for CSRF token binding.
+ * @param {import("express").Request} req - The request object.
+ * @returns {String} - The CSRF session identifier.
+ */
+const getCsrfSessionIdentifier = (req) => {
+	if (!req.session) return '';
+	if (!req.session.csrfIdentifier) req.session.csrfIdentifier = randomUUID();
+	return req.session.csrfIdentifier;
+};
+
+/**
  * @description Configuration for CSRF protection middleware.
  * @type {Object}
  */
 const { generateCsrfToken, validateRequest } = doubleCsrf({
 	getSecret: () => secrets,
-	cookieName: '__Host-psifi.x-csrf-token',
+	cookieName: env.IS_SECURE_CONTEXT ? '__Host-psifi.x-csrf-token' : 'psifi.x-csrf-token',
 	cookieOptions: {
 		sameSite: 'strict',
 		path: '/',
+		httpOnly: true,
 		maxAge: 24 * 60 * 60 * 1000, // set max age to 1 day
 		secure: env.IS_SECURE_CONTEXT,
 	},
 	size: 64,
 	ignoredMethods: ['GET', 'HEAD', 'OPTIONS'],
-	getSessionIdentifier: () => '',
-	getCsrfTokenFromRequest: (req) => req.body?._csrf,
+	getSessionIdentifier: getCsrfSessionIdentifier,
+	getCsrfTokenFromRequest: (req) => req.body?._csrf ?? req.headers['x-csrf-token'],
 	errorConfig: {
 		statusCode: 403,
 		message: 'Invalid CSRF token.',
