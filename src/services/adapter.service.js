@@ -58,12 +58,57 @@ function setEntry(model, id, value, expire = null) {
 	}
 }
 
+const ACCOUNT_SCOPED_MODELS = [
+	'Session',
+	'Grant',
+	'AccessToken',
+	'AuthorizationCode',
+	'RefreshToken',
+	'DeviceCode',
+	'BackchannelAuthenticationRequest',
+	'PreAuthorizedCode',
+];
+
 /**
- * @description Logout account from all session.
+ * @description Logout account from all sessions and revoke grants/tokens.
  * @param {String} accountId - Account to logout
+ * @param {Object|null} [keepSession] - Optional OIDC session to keep (e.g. the current session)
  */
-function logoutAllSessions(accountId) {
-	removeEntryByLookup('Session', 'accountId', accountId);
+function logoutAllSessions(accountId, keepSession = null) {
+	const keepSessionId = keepSession?.id;
+	const keepSessionUid = keepSession?.uid;
+	const keepGrantIds = new Set();
+
+	if (keepSession?.authorizations) {
+		for (const clientId of Object.keys(keepSession.authorizations)) {
+			const grantId = keepSession.grantIdFor(clientId);
+			if (grantId) keepGrantIds.add(grantId);
+		}
+	}
+
+	for (const model of ACCOUNT_SCOPED_MODELS) {
+		for (const entry of adapterDriver.getEntriesWithIds(model)) {
+			let payload;
+			try {
+				payload = JSON.parse(entry.value);
+			} catch {
+				continue;
+			}
+
+			if (payload.accountId !== accountId) continue;
+
+			if (keepSession) {
+				if (model === 'Session' && entry.id === keepSessionId) continue;
+				if (model === 'Grant' && keepGrantIds.has(entry.id)) continue;
+				if (model !== 'Session' && model !== 'Grant') {
+					if (payload.sessionUid != null && payload.sessionUid === keepSessionUid) continue;
+					if (payload.sessionUid == null && payload.grantId && keepGrantIds.has(payload.grantId)) continue;
+				}
+			}
+
+			adapterDriver.removeEntry(model, entry.id);
+		}
+	}
 }
 
 /**
@@ -74,12 +119,8 @@ function logoutAllSessions(accountId) {
  * @param {String} lookupValue - The value of the lookup.
  */
 function setLookupForEntry(model, id, name, lookupValue) {
-	// Check if the lookup value already exists
-	if (adapterDriver.getEntryIdByLookup(model, name, lookupValue)) {
-		adapterDriver.updateLookupValueForEntry(model, id, name, lookupValue); // Update the existing lookup value
-	} else {
-		adapterDriver.addLookupValueForEntry(model, id, name, lookupValue); // Add a new lookup value
-	}
+	// Lookups can be one-to-many (e.g. accountId or grantId), so store a row per entry
+	adapterDriver.addLookupValueForEntry(model, id, name, lookupValue);
 }
 
 /**

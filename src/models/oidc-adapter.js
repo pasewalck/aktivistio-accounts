@@ -20,6 +20,7 @@ const LookupKeys = {
 	SESSION_UID: 'SessionUid',
 	USER_CODE: 'UserCode',
 	GRANT: 'Grant',
+	ACCOUNT_ID: 'accountId',
 };
 
 /**
@@ -104,7 +105,12 @@ class Adapter {
 			await adapterService.setLookupForEntry(this.model, id, LookupKeys.SESSION_UID, payload.uid);
 		}
 
-		const { grantId, userCode } = payload; // Destructure grantId and userCode from the payload for easier access
+		const { grantId, userCode, accountId } = payload; // Destructure lookup values from the payload
+
+		// If the entry belongs to an account, set the lookup for the account ID
+		if (accountId) {
+			await adapterService.setLookupForEntry(this.model, id, LookupKeys.ACCOUNT_ID, accountId);
+		}
 
 		// If the model is grantable and grantId is provided, set the lookup for the grant ID
 		if (grantable.has(this.model) && grantId) {

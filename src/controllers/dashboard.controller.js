@@ -71,6 +71,8 @@ export default {
 		auditService.appendAuditLog(req.account, AuditActionType.PASSWORD_CHANGED, req);
 
 		await accountService.password.set(req.account, data.newPassword);
+		const currentSession = await provider.Session.get(provider.createContext(req, res));
+		adapterService.logoutAllSessions(req.account.id, currentSession);
 		res.redirect(extendUrl(env.BASE_URL, 'account').href);
 	},
 

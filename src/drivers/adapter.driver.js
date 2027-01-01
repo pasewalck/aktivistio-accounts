@@ -84,12 +84,20 @@ function setEntryExpire(model, id, expire) {
  * @param {string} lookupValue - The lookup value of the lookup.
  */
 function addLookupValueForEntry(model, id, name, lookupValue) {
-	db.prepare('INSERT INTO entries_lookup (entry_model, entry_id, name, lookup_value) VALUES (?, ?, ?, ?)').run(
-		model,
-		id,
-		name,
-		lookupValue
-	);
+	db.prepare(
+		'INSERT OR IGNORE INTO entries_lookup (entry_model, entry_id, name, lookup_value) VALUES (?, ?, ?, ?)'
+	).run(model, id, name, lookupValue);
+}
+
+/**
+ * @description Retrieve all entry IDs and values for a model from storage.
+ * @param {string} model - The model to lookup.
+ * @returns {Array<{id: string, value: string}>} - An array of entry ID/value pairs.
+ */
+function getEntriesWithIds(model) {
+	return db
+		.prepare('SELECT id, value FROM entries WHERE model = ? AND (expire is null OR expire >= ?)')
+		.all(model, Math.floor(Date.now() / 1000));
 }
 
 /**
@@ -159,4 +167,5 @@ export default {
 	getEntryIdByLookup,
 	updateLookupValueForEntry,
 	getEntriesIdsByLookup,
+	getEntriesWithIds,
 };
