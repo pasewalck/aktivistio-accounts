@@ -117,10 +117,12 @@ export default {
 	 * @param {Request} req - The request object.
 	 * @param {Response} res - The response object.
 	 */
-	twoFactorAuth: (req, res) => {
+	twoFactorAuth: (req, res, formData = {}, errors = {}) => {
 		return res.render('pages/dashboard/account/2fa', {
 			title: res.__('account.mfa.title'),
 			has2fa: accountService.twoFactorAuth.get(req.account) != null,
+			formData: formData,
+			errors: errors,
 		});
 	},
 

@@ -152,6 +152,13 @@ export default {
 	 * @param {Response} res - The response object.
 	 */
 	accountRemove2faPost: async (req, res) => {
+		const errors = await validationResult(req);
+		const data = await matchedData(req);
+
+		if (!errors.isEmpty()) {
+			return dashboardRenderer.twoFactorAuth(req, res, data, errors.mapped());
+		}
+
 		auditService.appendAuditLog(req.account, AuditActionType.TWO_FACTOR_AUTH_DISABLED, req);
 
 		accountService.twoFactorAuth.set(req.account, null);
