@@ -1,9 +1,12 @@
 import nodemailer from 'nodemailer';
+import path from 'path';
 import logger from '../helpers/logger.js';
 import { renderEjsFile } from '../helpers/ejs-render.js';
 import { RenderMode } from '../models/email.render-mode.js';
 import env from '../helpers/env.js';
 import { assembleUrl, extendUrl } from '../helpers/url.js';
+
+const EMAIL_VIEWS_ROOT = path.resolve('./src/email-views');
 
 const transporter = nodemailer.createTransport({
 	host: env.MAIL.HOST,
@@ -33,7 +36,9 @@ async function getFullMessageString(messageType, renderMode, data) {
  * @param {JSON} [data]
  */
 async function render(view, renderMode, data) {
-	return await renderEjsFile(`./src/email-views/${view}/${renderMode}.ejs`, data);
+	return await renderEjsFile(`./src/email-views/${view}/${renderMode}.ejs`, data, {
+		root: EMAIL_VIEWS_ROOT,
+	});
 }
 export default {
 	/**
