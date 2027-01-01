@@ -105,6 +105,8 @@
 			"to": "bis",
 			"of": "von",
 			"results": "Ergebnissen",
+			"last_login": "Letzte Anmeldung",
+			"never": "Nie",
 			"no_users_found": "Keine Benutzer*innen mit deiner Suche gefunden."
 		},
 		"user_add": {

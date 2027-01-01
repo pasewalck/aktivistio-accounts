@@ -105,6 +105,8 @@
 			"to": "to",
 			"of": "of",
 			"results": "results",
+			"last_login": "Last login",
+			"never": "Never",
 			"no_users_found": "No users found matching your search."
 		},
 		"user_add": {

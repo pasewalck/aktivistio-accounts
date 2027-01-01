@@ -46,17 +46,27 @@
                 <% users.forEach(user => { %>
                     <li class="px-4 py-4 sm:px-6 hover:bg-gray-50 transition duration-150 ease-in-out">
                         <div class="flex items-center justify-between">
-                            <div class="flex items-center space-x-4">
-                                <div class="text-sm font-medium text-indigo-600 truncate">
-                                    <%= user.username %>
-                                    <% if (user.username == account.username) { %>
-                                        <span class="text-gray-500 font-normal ml-1">(<%= __('admin.user_list.current_user') %>)</span>
+                            <div class="flex flex-col space-y-1">
+                                <div class="flex items-center space-x-4">
+                                    <div class="text-sm font-medium text-indigo-600 truncate">
+                                        <%= user.username %>
+                                        <% if (user.username == account.username) { %>
+                                            <span class="text-gray-500 font-normal ml-1">(<%= __('admin.user_list.current_user') %>)</span>
+                                        <% } %>
+                                    </div>
+                                    <% var roleInfo = Role.getRoleInfo(user.role) %>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" <%- `style="background-color: ${roleInfo.color}20;"` %>>
+                                        <%= roleInfo.name %>
+                                    </span>
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    <%= __('admin.user_list.last_login') %>:
+                                    <% if (user.lastLogin) { %>
+                                        <%= new Date(user.lastLogin * 1000).toLocaleString() %>
+                                    <% } else { %>
+                                        <%= __('admin.user_list.never') %>
                                     <% } %>
                                 </div>
-                                <% var roleInfo = Role.getRoleInfo(user.role) %>
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" <%- `style="background-color: ${roleInfo.color}20;"` %>>
-                                    <%= roleInfo.name %>
-                                </span>
                             </div>
 
                             <% if (user.role < account.role) { %>
