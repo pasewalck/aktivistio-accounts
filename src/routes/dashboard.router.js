@@ -23,6 +23,7 @@ import manageServiceDeleteValidations from '../validation/validators/dashboard/s
 import ownAccountAuditLogValidations from '../validation/validators/dashboard/own-account/own-account.audit-log.validations.js';
 import createAccountValidations from '../validation/validators/dashboard/system-management/accounts/create.account.validations.js';
 import sendEmailAccountValidations from '../validation/validators/dashboard/system-management/accounts/send-email.account.validations.js';
+import sendRecoveryEmailValidations from '../validation/validators/dashboard/system-management/accounts/send-recovery.account.validations.js';
 import usersGetValidations from '../validation/validators/dashboard/system-management/accounts/users.get.validations.js';
 import manageAdvancedEncryptionAddValidations from '../validation/validators/dashboard/system-management/advanced/manage.advanced.encryption.add.validations.js';
 import manageAdvancedEncryptionDoRemoveValidations from '../validation/validators/dashboard/system-management/advanced/manage.advanced.encryption.do-remove.validations.js';
@@ -99,7 +100,7 @@ export default (app) => {
 		middlewares,
 		generateCheckUserPermission(Permission.RECOVER_USERS),
 		userManageValidators,
-		sendEmailAccountValidations,
+		sendRecoveryEmailValidations,
 		dashboardController.sendUserAccountRecoveryEmailPost
 	);
 

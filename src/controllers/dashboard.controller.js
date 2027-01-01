@@ -679,11 +679,13 @@ export default {
 			return dashboardRenderer.manageUser(req, res, data.id, data, errors.mapped());
 		}
 
-		const link = accountService.actionLink.createSetupLink(
-			accountService.find.withId(data.id),
-			PasswordResetChannels.ADMIN,
-			60 * 60 * 25 * 60
-		); // 60 Days
+		const account = accountService.find.withId(data.id);
+		if (!account) throw new ClientError(res.__('validation.account.not_found'));
+		if (account.lastLogin != null) {
+			throw new ClientError(res.__('validation.account.setup.already_active'));
+		}
+
+		const link = accountService.actionLink.createSetupLink(account, PasswordResetChannels.ADMIN, 60 * 60 * 24 * 7); // 7 Days
 		mailService.send.setupLink(link, data.email, res.locals);
 
 		dashboardRenderer.setupEmailSent(res);

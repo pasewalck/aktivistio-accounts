@@ -446,7 +446,8 @@
 		"account": {
 			"not_found": "Konto nicht gefunden.",
 			"setup": {
-				"link_invalid": "Der Einrichtungslink ist ungültig."
+				"link_invalid": "Der Einrichtungslink ist ungültig.",
+				"already_active": "Einrichtungslinks können nur für noch nicht aktivierte Konten gesendet werden."
 			},
 			"not_found_by_id": "Kein Konto mit der angegebenen ID gefunden."
 		},

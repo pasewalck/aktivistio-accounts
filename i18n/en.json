@@ -448,7 +448,8 @@
 		"account": {
 			"not_found": "Account not found.",
 			"setup": {
-				"link_invalid": "The setup link is invalid."
+				"link_invalid": "The setup link is invalid.",
+				"already_active": "Account setup links can only be sent for accounts that have not been activated."
 			},
 			"not_found_by_id": "No account found with the provided ID."
 		},
