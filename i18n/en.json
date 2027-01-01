@@ -455,6 +455,7 @@
 				"link_invalid": "The setup link is invalid.",
 				"already_active": "Account setup links can only be sent for accounts that have not been activated."
 			},
+			"session_invalid": "Your session has expired or is invalid. Please start again.",
 			"not_found_by_id": "No account found with the provided ID."
 		},
 		"action_token": {

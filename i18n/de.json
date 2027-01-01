@@ -453,6 +453,7 @@
 				"link_invalid": "Der Einrichtungslink ist ungültig.",
 				"already_active": "Einrichtungslinks können nur für noch nicht aktivierte Konten gesendet werden."
 			},
+			"session_invalid": "Deine Sitzung ist abgelaufen oder ungültig. Bitte beginne erneut.",
 			"not_found_by_id": "Kein Konto mit der angegebenen ID gefunden."
 		},
 		"action_token": {
