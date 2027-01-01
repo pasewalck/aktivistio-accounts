@@ -1,6 +1,6 @@
 import { param } from 'express-validator';
 import localize from '../../../../localize.js';
-import adapterService from '../../../../../services/adapter.service.js';
+import oidcClientService from '../../../../../services/oidc-client.service.js';
 
 export default [
 	param('id')
@@ -12,7 +12,7 @@ export default [
 		.withMessage(localize('adapter.id.invalid'))
 		.bail()
 		.custom(async (value, { req }) => {
-			if (!adapterService.getEntry('Client', value)) throw new Error(req.__('adapter.client.not_found'));
+			if (!oidcClientService.exists(value)) throw new Error(req.__('adapter.client.not_found'));
 			return true;
 		}),
 ];

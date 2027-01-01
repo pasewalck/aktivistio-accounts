@@ -3,12 +3,13 @@ import { generateRecoveryToken } from '../helpers/recovery-token-string.js';
 import twoFactorAuth from '../helpers/two-factor-auth.js';
 import accountService from '../services/account.service.js';
 import env from '../helpers/env.js';
-import adapterService from '../services/adapter.service.js';
+import oidcClientService from '../services/oidc-client.service.js';
 import invitesService from '../services/invites.service.js';
 import { extendUrl } from '../helpers/url.js';
 import auditService from '../services/audit.service.js';
 import { hasPermission, Permission } from '../models/roles.js';
 import { getKeysSlots } from '../services/launcher.service.js';
+import { isValidClientUrl } from '../validation/oidc-client-validation.js';
 
 /**
  * @typedef {import("express").Request} Request
@@ -30,9 +31,14 @@ export default {
 	services: (req, res) => {
 		return res.render('pages/dashboard/services', {
 			title: res.__('title.services'),
-			clients: adapterService
-				.getEntries('Client')
-				.filter((client) => !client.hidden || hasPermission(req.account.role, Permission.MANAGE_SERVICES)),
+			clients: oidcClientService
+				.list()
+				.filter((client) => !client.hidden || hasPermission(req.account.role, Permission.MANAGE_SERVICES))
+				.map((client) => ({
+					...client,
+					client_uri: isValidClientUrl(client.client_uri) ? client.client_uri : null,
+					initiate_login_uri: isValidClientUrl(client.initiate_login_uri) ? client.initiate_login_uri : null,
+				})),
 		});
 	},
 
@@ -74,11 +80,44 @@ export default {
 	 * @param {JSON} [errors] - Any validation errors to display (optional).
 	 */
 	manageService: (req, res, currentClientId = null, formData = {}, errors = {}) => {
+		const toListText = (value) => {
+			if (Array.isArray(value)) return value.join('\n');
+			if (typeof value === 'string') return value;
+			return '';
+		};
+		const viewFormData = {
+			...formData,
+			grant_types: toListText(formData.grant_types ?? ['authorization_code']),
+			response_types: toListText(formData.response_types ?? ['code']),
+			redirect_uris: toListText(formData.redirect_uris),
+			post_logout_redirect_uris: toListText(formData.post_logout_redirect_uris),
+			advanced:
+				typeof formData.advanced === 'string'
+					? formData.advanced
+					: JSON.stringify(formData.advanced ?? {}, null, 2),
+			hasSecret: Boolean(formData.hasSecret),
+		};
+
 		return res.render('pages/dashboard/service-management', {
 			title: res.__('title.manage_service'),
 			errors: errors,
-			formData: formData,
+			formData: viewFormData,
 			currentClientId: currentClientId,
+		});
+	},
+
+	/**
+	 * @description Renders the one-time client secret display page.
+	 * @param {Request} req - The request object.
+	 * @param {Response} res - The response object.
+	 * @param {String} clientId - The client ID.
+	 * @param {String} secret - The generated client secret.
+	 */
+	serviceSecret: (req, res, clientId, secret) => {
+		return res.render('pages/dashboard/service-secret', {
+			title: res.__('admin.service.secret.title'),
+			clientId,
+			secret,
 		});
 	},
 

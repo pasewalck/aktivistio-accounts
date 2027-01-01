@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('../../../../../../../src/services/adapter.service.js', () => ({
+vi.mock('../../../../../../../src/services/oidc-client.service.js', () => ({
 	default: {
-		getEntry: vi.fn(),
+		exists: vi.fn(),
 	},
 }));
 
-import adapterService from '../../../../../../../src/services/adapter.service.js';
+import oidcClientService from '../../../../../../../src/services/oidc-client.service.js';
 import validators from '../../../../../../../src/validation/validators/dashboard/system-management/services/manage.service.get.validators.js';
 import { mockReq, runValidators, errorFields } from '../../../../helpers.js';
 
@@ -16,7 +16,7 @@ describe('manage.service.get.validators', () => {
 	});
 
 	it('passes when client exists', async () => {
-		adapterService.getEntry.mockReturnValue({ client_id: 'my-client' });
+		oidcClientService.exists.mockReturnValue(true);
 		const req = mockReq({ params: { id: 'my-client' } });
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(true);
@@ -37,17 +37,17 @@ describe('manage.service.get.validators', () => {
 	});
 
 	it('fails when client does not exist', async () => {
-		adapterService.getEntry.mockReturnValue(null);
+		oidcClientService.exists.mockReturnValue(false);
 		const req = mockReq({ params: { id: 'nonexistent-client' } });
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(false);
 		expect(errorFields(result)).toContain('id');
 	});
 
-	it('calls getEntry with "Client" and the id value', async () => {
-		adapterService.getEntry.mockReturnValue({ client_id: 'my-client' });
+	it('checks existence through the OIDC client service', async () => {
+		oidcClientService.exists.mockReturnValue(true);
 		const req = mockReq({ params: { id: 'my-client' } });
 		await runValidators(validators, req);
-		expect(adapterService.getEntry).toHaveBeenCalledWith('Client', expect.any(String));
+		expect(oidcClientService.exists).toHaveBeenCalledWith('my-client');
 	});
 });
