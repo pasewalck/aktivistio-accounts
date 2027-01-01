@@ -58,7 +58,13 @@
 		"consent": {
 			"abort": "Abbrechen",
 			"confirm_access": "Bitte bestätige, um mit der Anmeldung fortzufahren.",
-			"verify": "Bestätigen"
+			"verify": "Bestätigen",
+			"previously_granted": "Diese Anwendung bittet dich, zuvor erteilte Berechtigungen zu bestätigen.",
+			"requested_scopes": "Angeforderte Berechtigungen",
+			"requested_claims": "Angeforderte Kontoinformationen",
+			"requested_resources": "Angeforderte Ressourcenberechtigungen",
+			"authorization_details": "Angeforderte Autorisierungsdetails",
+			"offline_access": "Diese Anwendung fordert Offline-Zugriff auf dein Konto an."
 		},
 		"consent_page": {
 			"title": "Zustimmung erforderlich",

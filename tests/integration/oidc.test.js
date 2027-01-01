@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import app from '../../src/app.js';
 import request from 'supertest';
+import { randomBytes, createHash } from 'node:crypto';
 import adapterService from '../../src/services/adapter.service.js';
 import env from '../../src/helpers/env.js';
 import { requestWithFormData } from '../../src/helpers/requestWithFormData.js';
@@ -39,16 +40,24 @@ const createTestClient = (clientId, clientSecret, redirectUrl) => ({
 	response_types: ['code'],
 });
 
-const createAuthParams = (clientId, redirectUrl, state) => ({
+const createPkce = () => {
+	const verifier = randomBytes(32).toString('base64url');
+	const challenge = createHash('sha256').update(verifier).digest('base64url');
+	return { verifier, challenge };
+};
+
+const createAuthParams = (clientId, redirectUrl, state, codeChallenge) => ({
 	client_id: clientId,
 	redirect_uri: redirectUrl,
 	scope: 'openid',
 	response_type: 'code',
 	state,
+	code_challenge: codeChallenge,
+	code_challenge_method: 'S256',
 });
 
-const createAuthorizationUrl = ({ clientId, redirectUri, state }) =>
-	`/oidc/auth?${new URLSearchParams(createAuthParams(clientId, redirectUri, state)).toString()}`;
+const createAuthorizationUrl = ({ clientId, redirectUri, state, codeChallenge }) =>
+	`/oidc/auth?${new URLSearchParams(createAuthParams(clientId, redirectUri, state, codeChallenge)).toString()}`;
 
 const expectAuthorizationResponseParams = (searchParams) => {
 	expect(searchParams.has('state')).toBe(true);
@@ -81,7 +90,8 @@ describe('Open ID Connect', () => {
 		);
 
 		try {
-			const authUrl = createAuthorizationUrl(client);
+			const pkce = createPkce();
+			const authUrl = createAuthorizationUrl({ ...client, codeChallenge: pkce.challenge });
 			let res = await agent.get(authUrl);
 			expect(res.status).toBe(303);
 
@@ -112,6 +122,7 @@ describe('Open ID Connect', () => {
 				client_secret: client.clientSecret,
 				redirect_uri: client.redirectUri,
 				code: redirectLocation.searchParams.get('code'),
+				code_verifier: pkce.verifier,
 			});
 
 			expect(res.status).toBe(200);

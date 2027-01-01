@@ -58,7 +58,13 @@
 		"consent": {
 			"abort": "Abort",
 			"confirm_access": "Please verify using your account to proceed with login.",
-			"verify": "Verify"
+			"verify": "Verify",
+			"previously_granted": "This application is asking you to confirm previously granted access.",
+			"requested_scopes": "Requested permissions",
+			"requested_claims": "Requested account information",
+			"requested_resources": "Requested resource permissions",
+			"authorization_details": "Requested authorization details",
+			"offline_access": "This application is requesting offline access to your account."
 		},
 		"consent_page": {
 			"title": "Consent Required",
