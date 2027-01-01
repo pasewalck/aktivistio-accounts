@@ -33,6 +33,9 @@ logger.debug('Initializing express');
 
 const app = express();
 
+// Trust one reverse-proxy hop when running behind a proxy so req.ip reflects the client
+app.set('trust proxy', env.IS_BEHIND_PROXY ? 1 : false);
+
 // Set application locals for use in views
 app.locals = {
 	baseUrl: env.BASE_URL,

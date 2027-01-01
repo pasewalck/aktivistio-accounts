@@ -361,6 +361,10 @@
 		"error_icon_alt": "Fehlersymbol"
 	},
 	"validation": {
+		"pagination": {
+			"page_invalid": "Die Seite muss eine positive Ganzzahl sein.",
+			"limit_invalid": "Das Limit muss eine Ganzzahl zwischen 1 und 1000 sein."
+		},
 		"feedback": {
 			"role_required": "Eine Rolle muss angegeben werden.",
 			"role_invalid": "Die angegebene Rolle ist ungültig.",

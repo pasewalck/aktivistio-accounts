@@ -362,6 +362,10 @@
 		"error_icon_alt": "Error Icon"
 	},
 	"validation": {
+		"pagination": {
+			"page_invalid": "Page must be a positive integer.",
+			"limit_invalid": "Limit must be an integer between 1 and 1000."
+		},
 		"feedback": {
 			"role_required": "A role is required.",
 			"role_invalid": "Role supplied is not valid.",

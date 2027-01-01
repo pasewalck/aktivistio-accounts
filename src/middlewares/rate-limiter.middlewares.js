@@ -55,10 +55,14 @@ const createRateLimiterMiddleware = (rateLimiter, keyGenerator, customMessage) =
 };
 
 // Key generators
-const loginRecoveryKeyGenerator = (req) => req.ip + req.body.username;
-const registerInviteWelcomeRequestKeyGenerator = (req) => req.ip;
-const ipKeyGenerator = (req) => req.ip;
-const twoFactorKeyGenerator = (req) => req.session?.twoFactorLogin?.accountId;
+const getClientIp = (req) => req.ip || '';
+const loginRecoveryKeyGenerator = (req) => {
+	const username = typeof req.body?.username === 'string' ? req.body.username : '';
+	return `${getClientIp(req)}|${username}`;
+};
+const registerInviteWelcomeRequestKeyGenerator = (req) => getClientIp(req);
+const ipKeyGenerator = (req) => getClientIp(req);
+const twoFactorKeyGenerator = (req) => req.session?.twoFactorLogin?.accountId ?? getClientIp(req);
 
 // Custom messages
 const loginMessage = 'rate_limiter.too_many.login';
