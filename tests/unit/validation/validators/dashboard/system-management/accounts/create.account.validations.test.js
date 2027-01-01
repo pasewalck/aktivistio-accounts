@@ -27,6 +27,27 @@ describe('create.account.validations', () => {
 		});
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(true);
+		expect(req.body.role).toBe(Role.USER);
+	});
+
+	it('fails when role is not an integer string', async () => {
+		const req = mockReq({
+			body: { username: 'newuser', role: '1.5' },
+			account: ADMIN_ACCOUNT,
+		});
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+		expect(errorFields(result)).toContain('role');
+	});
+
+	it('fails when role is an array', async () => {
+		const req = mockReq({
+			body: { username: 'newuser', role: [String(Role.USER)] },
+			account: ADMIN_ACCOUNT,
+		});
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+		expect(errorFields(result)).toContain('role');
 	});
 
 	it('passes when SUPER_ADMIN creates an ADMIN account', async () => {

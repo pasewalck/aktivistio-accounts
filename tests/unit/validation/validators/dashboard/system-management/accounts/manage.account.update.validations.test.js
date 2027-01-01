@@ -12,6 +12,27 @@ describe('manage.account.update.validations', () => {
 		});
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(true);
+		expect(req.body.accountUpdateRole).toBe(Role.ADMIN);
+	});
+
+	it('fails when role is not an integer string', async () => {
+		const req = mockReq({
+			body: { accountUpdateRole: '1.5' },
+			account: { role: Role.SUPER_ADMIN },
+		});
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+		expect(errorFields(result)).toContain('accountUpdateRole');
+	});
+
+	it('fails when role is an array', async () => {
+		const req = mockReq({
+			body: { accountUpdateRole: [String(Role.USER)] },
+			account: { role: Role.SUPER_ADMIN },
+		});
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+		expect(errorFields(result)).toContain('accountUpdateRole');
 	});
 
 	it('passes when ADMIN assigns MODERATOR role', async () => {
