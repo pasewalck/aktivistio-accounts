@@ -59,7 +59,8 @@ function addEntry(name, value) {
  * @returns {JSON|String}
  */
 async function getEntry(name, generator, rotation = false) {
-	return await getEntries(name, generator, rotation)[0];
+	const entries = await getEntries(name, generator, rotation);
+	return entries[0];
 }
 
 export default {
