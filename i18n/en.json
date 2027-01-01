@@ -457,6 +457,8 @@
 			"invalid": "The action token is invalid."
 		},
 		"invite": {
+			"mode_invalid": "Invalid invite mode.",
+			"system_permission_denied": "You do not have permission to create system invites.",
 			"code": {
 				"expired": "The invite code has expired.",
 				"format_invalid": "The invite code has an invalid format.",

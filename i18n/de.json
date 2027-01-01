@@ -455,6 +455,8 @@
 			"invalid": "Das Aktionstoken ist ungültig."
 		},
 		"invite": {
+			"mode_invalid": "Ungültige Einladungsart.",
+			"system_permission_denied": "Du hast keine Berechtigung, Systemeinladungen zu erstellen.",
 			"code": {
 				"expired": "Der Einladungscode ist abgelaufen.",
 				"format_invalid": "Der Einladungscode hat ein ungültiges Format.",

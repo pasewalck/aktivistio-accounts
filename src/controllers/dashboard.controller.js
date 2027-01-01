@@ -12,6 +12,7 @@ import mailService from '../services/mail.service.js';
 import env from '../helpers/env.js';
 import { extendUrl } from '../helpers/url.js';
 import { addKeySlot, removeKeySlot } from '../services/launcher.service.js';
+import { hasPermission, Permission } from '../models/roles.js';
 
 /**
  * @typedef {import("express").Request} Request
@@ -344,6 +345,9 @@ export default {
 		}
 
 		const isSystemInvite = data.inviteMode === 'system';
+		if (isSystemInvite && !hasPermission(req.account.role, Permission.MANAGE_SYSTEM_INVITES)) {
+			throw new ClientError(res.__('validation.invite.system_permission_denied'));
+		}
 
 		invitesService.generate.single({
 			maxUses: parseInt(data.count, 10),

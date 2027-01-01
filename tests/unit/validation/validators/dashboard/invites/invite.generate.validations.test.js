@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import validators from '../../../../../../src/validation/validators/dashboard/invites/invite.generate.validations.js';
+import { Role } from '../../../../../../src/models/roles.js';
 import { mockReq, runValidators, errorFields } from '../../../helpers.js';
 
 describe('invite.generate.validations', () => {
@@ -76,6 +77,55 @@ describe('invite.generate.validations', () => {
 			const result = await runValidators(validators, req);
 			expect(result.isEmpty()).toBe(false);
 			expect(errorFields(result)).toContain('date');
+		});
+	});
+
+	describe('inviteMode field', () => {
+		it('passes with private mode for a user allowed to manage own invites', async () => {
+			const req = mockReq({
+				body: { count: 1, inviteMode: 'private' },
+				account: { role: Role.MULTIPLIER_UNLIMITED },
+			});
+			const result = await runValidators(validators, req);
+			expect(result.isEmpty()).toBe(true);
+		});
+
+		it('passes with system mode for a user with MANAGE_SYSTEM_INVITES', async () => {
+			const req = mockReq({
+				body: { count: 1, inviteMode: 'system' },
+				account: { role: Role.MODERATOR },
+			});
+			const result = await runValidators(validators, req);
+			expect(result.isEmpty()).toBe(true);
+		});
+
+		it('fails with system mode for a user without MANAGE_SYSTEM_INVITES', async () => {
+			const req = mockReq({
+				body: { count: 1, inviteMode: 'system' },
+				account: { role: Role.MULTIPLIER_UNLIMITED },
+			});
+			const result = await runValidators(validators, req);
+			expect(result.isEmpty()).toBe(false);
+			expect(errorFields(result)).toContain('inviteMode');
+		});
+
+		it('fails with an invalid invite mode', async () => {
+			const req = mockReq({
+				body: { count: 1, inviteMode: 'invalid' },
+				account: { role: Role.MODERATOR },
+			});
+			const result = await runValidators(validators, req);
+			expect(result.isEmpty()).toBe(false);
+			expect(errorFields(result)).toContain('inviteMode');
+		});
+
+		it('passes when inviteMode is omitted', async () => {
+			const req = mockReq({
+				body: { count: 1 },
+				account: { role: Role.MULTIPLIER_UNLIMITED },
+			});
+			const result = await runValidators(validators, req);
+			expect(result.isEmpty()).toBe(true);
 		});
 	});
 });
