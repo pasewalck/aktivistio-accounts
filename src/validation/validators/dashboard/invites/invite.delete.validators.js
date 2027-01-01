@@ -15,9 +15,11 @@ export default [
 		.bail()
 		.custom((value, { req }) => {
 			const invite = invitesService.getByCode(value);
-			return invite != null && invite.isSystemInvite()
-				? hasPermission(req.account.role, Permission.MANAGE_SYSTEM_INVITES)
-				: req.account.id == invite.linkedAccount.id;
+			if (!invite) return false;
+			if (invite.isSystemInvite()) {
+				return hasPermission(req.account.role, Permission.MANAGE_SYSTEM_INVITES);
+			}
+			return invite.linkedAccount?.id === req.account.id;
 		})
 		.withMessage(localize('validation.invite.code.invalid')),
 ];

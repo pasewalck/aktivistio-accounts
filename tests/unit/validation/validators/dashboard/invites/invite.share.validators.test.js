@@ -9,7 +9,7 @@ vi.mock('../../../../../../src/services/invites.service.js', () => ({
 import invitesService from '../../../../../../src/services/invites.service.js';
 import validators from '../../../../../../src/validation/validators/dashboard/invites/invite.share.validators.js';
 import { Role } from '../../../../../../src/models/roles.js';
-import { mockReq, runValidators, errorFields } from '../../../helpers.js';
+import { mockReq, runValidators, errorFields, getErrors } from '../../../helpers.js';
 
 const MODERATOR_ACCOUNT = { id: 'mod-1', role: Role.MODERATOR };
 const USER_ACCOUNT = { id: 'user-1', role: Role.USER };
@@ -59,6 +59,19 @@ describe('invite.share.validators', () => {
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(false);
 		expect(errorFields(result)).toContain('invite');
+		expect(getErrors(result).find((e) => e.field === 'invite').msg).toBe('validation.invite.code.invalid');
+	});
+
+	it('fails when invite is not linked to an account', async () => {
+		invitesService.getByCode.mockReturnValue({
+			isSystemInvite: () => false,
+			linkedAccount: null,
+		});
+		const req = mockReq({ params: { invite: 'EMAILINV1' }, account: USER_ACCOUNT });
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+		expect(errorFields(result)).toContain('invite');
+		expect(getErrors(result).find((e) => e.field === 'invite').msg).toBe('validation.invite.code.invalid');
 	});
 
 	it('fails when invite is a system invite but requester lacks permission', async () => {
