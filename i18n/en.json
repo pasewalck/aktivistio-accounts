@@ -393,6 +393,7 @@
 			"characters_allowed": "Only letters and numbers are allowed.",
 			"confirmation_required": "Password needs to be confirmed.",
 			"incorrect": "The password is incorrect.",
+			"too_long": "Your password must be no more than %s characters.",
 			"hint": {
 				"straight_rows_of_keys_are_easy_to_guess": "Straight rows of keys are easy to guess.",
 				"short_keyboard_patterns_are_easy_to_guess": "Short keyboard patterns are easy to guess.",

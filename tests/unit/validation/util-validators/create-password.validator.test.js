@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { body } from 'express-validator';
 import createPasswordValidator from '../../../../src/validation/util-validators/create-password.validator.js';
+import env from '../../../../src/helpers/env.js';
 import { mockReq, runValidators, errorFields } from '../helpers.js';
 
 function makeValidators(field = 'password') {
@@ -47,6 +48,13 @@ describe('create-password.validator', () => {
 
 	it('fails with a short numeric-only password', async () => {
 		const req = mockReq({ body: { password: '123456' } });
+		const result = await runValidators(makeValidators(), req);
+		expect(result.isEmpty()).toBe(false);
+		expect(errorFields(result)).toContain('password');
+	});
+
+	it('fails when password exceeds the maximum length', async () => {
+		const req = mockReq({ body: { password: 'a'.repeat(env.MAX_PASSWORD_LENGTH + 1) } });
 		const result = await runValidators(makeValidators(), req);
 		expect(result.isEmpty()).toBe(false);
 		expect(errorFields(result)).toContain('password');

@@ -11,6 +11,7 @@ vi.mock('../../../../src/services/account.service.js', () => ({
 
 import accountService from '../../../../src/services/account.service.js';
 import currentUserPasswordValidator from '../../../../src/validation/util-validators/current-user-password.validator.js';
+import env from '../../../../src/helpers/env.js';
 import { mockReq, runValidators, errorFields } from '../helpers.js';
 
 function makeValidators(field = 'currentPassword') {
@@ -64,5 +65,16 @@ describe('current-user-password.validator', () => {
 		const req = mockReq({ body: { adminPassword: 'secret' }, account: mockAccount });
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(true);
+	});
+
+	it('fails before checking the password when it exceeds the maximum length', async () => {
+		const req = mockReq({
+			body: { currentPassword: 'a'.repeat(env.MAX_PASSWORD_LENGTH + 1) },
+			account: mockAccount,
+		});
+		const result = await runValidators(makeValidators(), req);
+		expect(result.isEmpty()).toBe(false);
+		expect(errorFields(result)).toContain('currentPassword');
+		expect(accountService.password.check).not.toHaveBeenCalled();
 	});
 });

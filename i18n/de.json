@@ -392,6 +392,7 @@
 			"characters_allowed": "Es sind nur Buchstaben und Zahlen zulässig.",
 			"confirmation_required": "Das Passwort muss bestätigt werden.",
 			"incorrect": "Das Passwort ist falsch.",
+			"too_long": "Dein Passwort darf nicht länger als %s Zeichen sein.",
 			"hint": {
 				"straight_rows_of_keys_are_easy_to_guess": "Gerade Reihen von Tasten sind leicht zu erraten.",
 				"short_keyboard_patterns_are_easy_to_guess": "Kurze Tastaturmuster sind leicht zu erraten.",

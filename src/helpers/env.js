@@ -43,6 +43,16 @@ export default {
 	BASE_URL: new URL(load('BASE_URL', { default: 'http://localhost:3000', warning: true })),
 	PORT: load('PORT', { default: 3000, parse: Number }),
 	SUPPORT_EMAIL: load('SUPPORT_EMAIL', { default: null }),
+	MAX_PASSWORD_LENGTH: load('MAX_PASSWORD_LENGTH', {
+		default: 128,
+		parse: (value) => {
+			const parsed = Number(value);
+			if (!Number.isSafeInteger(parsed) || parsed < 1) {
+				throw new Error('MAX_PASSWORD_LENGTH must be a positive integer');
+			}
+			return parsed;
+		},
+	}),
 	RATE_LIMITER: {
 		USE_GLOBAL_PROTECTION: load('USE_GLOBAL_PROTECTION_RATE_LIMITER', {
 			default: false,

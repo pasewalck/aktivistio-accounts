@@ -18,6 +18,7 @@ For the logo and consent texts referenced by `APP_LOGO` and used at registration
 | `BASE_URL`      | `BASE_URL`         | `http://localhost:3000` | Absolute URL the app is served from. Used for the OIDC issuer, OIDC callback, redirects, invite/recovery links, and email links. Must be a valid URL. Logs a warning when unset.                                                                  |
 | `PORT`          | `PORT`             | `3000`                  | TCP port the Express server listens on.                                                                                                                                                                                                           |
 | `SUPPORT_EMAIL` | `SUPPORT_EMAIL`    | — (none)                | Optional support email address. When set, a Support button in the footer opens a `mailto:` link to this address. When unset, the button is hidden.                                                                                                |
+| `MAX_PASSWORD_LENGTH` | `MAX_PASSWORD_LENGTH` | `128` | Maximum number of characters accepted for password fields when creating, changing, or verifying passwords. Must be a positive integer.                                                                                                      |
 
 Examples:
 
