@@ -39,7 +39,7 @@ The logo is attached to outgoing emails and exposed to templates as `app.logo`. 
 
 ## Consent texts
 
-The consent page reads `configuration/<locale>.consent.md`, where `<locale>` is the active i18n locale. The application currently supports `en` and `de` (configured in `src/app.js`), so both files must exist. Deleting one causes a file-read error when that locale's consent page is opened. To add another locale, add it to the i18n configuration and provide a matching `<locale>.consent.md` file.
+The consent page reads `configuration/<locale>.consent.md`, where `<locale>` is the active i18n locale. The application currently supports `en` and `de` (configured in `src/app.js`), so both files should be provided. If a file is missing or cannot be read, the consent page renders with empty consent text and a warning is logged instead of failing. To add another locale, add it to the i18n configuration and provide a matching `<locale>.consent.md` file.
 
 Each file is plain Markdown and is rendered as HTML, so headings, lists, bold text, and links work. The default texts are examples from the aktivismus.org deployment; replace them with your own privacy policy and terms before going live.
 

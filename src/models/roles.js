@@ -117,10 +117,11 @@ export const rolePermissions = {
  */
 export function hasPermission(role, permission) {
 	// Check if the role has the permission directly
-	if (rolePermissions[role].includes(permission)) {
+	const permissions = Array.isArray(rolePermissions[role]) ? rolePermissions[role] : [];
+	if (permissions.includes(permission)) {
 		return true;
 	}
 	// Check parent roles for the permission
-	const parentRoles = roleHierarchy[role];
+	const parentRoles = Array.isArray(roleHierarchy[role]) ? roleHierarchy[role] : [];
 	return parentRoles.some((parentRole) => hasPermission(parentRole, permission));
 }

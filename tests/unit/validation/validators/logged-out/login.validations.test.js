@@ -9,6 +9,7 @@ vi.mock('../../../../../src/services/account.service.js', () => ({
 
 import accountService from '../../../../../src/services/account.service.js';
 import validators from '../../../../../src/validation/validators/logged-out/login.validations.js';
+import env from '../../../../../src/helpers/env.js';
 import { mockReq, runValidators, errorFields } from '../../helpers.js';
 
 describe('login.validations', () => {
@@ -60,5 +61,14 @@ describe('login.validations', () => {
 		const req = mockReq({ body: {} });
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(false);
+	});
+
+	it('fails before checking credentials when password exceeds the maximum length', async () => {
+		accountService.find.withUsername.mockReturnValue({ id: 1 });
+		const req = mockReq({ body: { username: 'alice', password: 'a'.repeat(env.MAX_PASSWORD_LENGTH + 1) } });
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+		expect(errorFields(result)).toContain('password');
+		expect(accountService.checkLogin).not.toHaveBeenCalled();
 	});
 });

@@ -5,6 +5,7 @@ import { Permission } from '../models/roles.js';
 
 import ownAccountChangePasswordValidations from '../validation/validators/dashboard/own-account/own-account.change-password.validations.js';
 import ownAccountSet2faValidations from '../validation/validators/dashboard/own-account/own-account.set-2fa.validations.js';
+import ownAccountRemove2faValidations from '../validation/validators/dashboard/own-account/own-account.remove-2fa.validations.js';
 import ownAccountRecoveryTokenSetValidations from '../validation/validators/dashboard/own-account/own-account.recovery-token.set.validations.js';
 import ownAccountRecoveryEmailSetValidations from '../validation/validators/dashboard/own-account/own-account.recovery-email.set.validations.js';
 import ownAccountRecoveryMethodDeleteValidations from '../validation/validators/dashboard/own-account/own-account.recovery-method.delete.validations.js';
@@ -23,6 +24,7 @@ import manageServiceDeleteValidations from '../validation/validators/dashboard/s
 import ownAccountAuditLogValidations from '../validation/validators/dashboard/own-account/own-account.audit-log.validations.js';
 import createAccountValidations from '../validation/validators/dashboard/system-management/accounts/create.account.validations.js';
 import sendEmailAccountValidations from '../validation/validators/dashboard/system-management/accounts/send-email.account.validations.js';
+import sendRecoveryEmailValidations from '../validation/validators/dashboard/system-management/accounts/send-recovery.account.validations.js';
 import usersGetValidations from '../validation/validators/dashboard/system-management/accounts/users.get.validations.js';
 import manageAdvancedEncryptionAddValidations from '../validation/validators/dashboard/system-management/advanced/manage.advanced.encryption.add.validations.js';
 import manageAdvancedEncryptionDoRemoveValidations from '../validation/validators/dashboard/system-management/advanced/manage.advanced.encryption.do-remove.validations.js';
@@ -99,7 +101,7 @@ export default (app) => {
 		middlewares,
 		generateCheckUserPermission(Permission.RECOVER_USERS),
 		userManageValidators,
-		sendEmailAccountValidations,
+		sendRecoveryEmailValidations,
 		dashboardController.sendUserAccountRecoveryEmailPost
 	);
 
@@ -178,7 +180,12 @@ export default (app) => {
 	app.get('/account/audit-log', middlewares, ownAccountAuditLogValidations, dashboardController.auditLog);
 
 	app.post('/account/2fa/set', middlewares, ownAccountSet2faValidations, dashboardController.accountChange2faPost);
-	app.post('/account/2fa/remove', middlewares, dashboardController.accountRemove2faPost);
+	app.post(
+		'/account/2fa/remove',
+		middlewares,
+		ownAccountRemove2faValidations,
+		dashboardController.accountRemove2faPost
+	);
 	app.post(
 		'/account/password',
 		middlewares,

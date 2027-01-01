@@ -58,7 +58,13 @@
 		"consent": {
 			"abort": "Abbrechen",
 			"confirm_access": "Bitte bestätige, um mit der Anmeldung fortzufahren.",
-			"verify": "Bestätigen"
+			"verify": "Bestätigen",
+			"previously_granted": "Diese Anwendung bittet dich, zuvor erteilte Berechtigungen zu bestätigen.",
+			"requested_scopes": "Angeforderte Berechtigungen",
+			"requested_claims": "Angeforderte Kontoinformationen",
+			"requested_resources": "Angeforderte Ressourcenberechtigungen",
+			"authorization_details": "Angeforderte Autorisierungsdetails",
+			"offline_access": "Diese Anwendung fordert Offline-Zugriff auf dein Konto an."
 		},
 		"consent_page": {
 			"title": "Zustimmung erforderlich",
@@ -355,6 +361,10 @@
 		"error_icon_alt": "Fehlersymbol"
 	},
 	"validation": {
+		"pagination": {
+			"page_invalid": "Die Seite muss eine positive Ganzzahl sein.",
+			"limit_invalid": "Das Limit muss eine Ganzzahl zwischen 1 und 1000 sein."
+		},
 		"feedback": {
 			"role_required": "Eine Rolle muss angegeben werden.",
 			"role_invalid": "Die angegebene Rolle ist ungültig.",
@@ -382,6 +392,7 @@
 			"characters_allowed": "Es sind nur Buchstaben und Zahlen zulässig.",
 			"confirmation_required": "Das Passwort muss bestätigt werden.",
 			"incorrect": "Das Passwort ist falsch.",
+			"too_long": "Dein Passwort darf nicht länger als %s Zeichen sein.",
 			"hint": {
 				"straight_rows_of_keys_are_easy_to_guess": "Gerade Reihen von Tasten sind leicht zu erraten.",
 				"short_keyboard_patterns_are_easy_to_guess": "Kurze Tastaturmuster sind leicht zu erraten.",
@@ -440,8 +451,10 @@
 		"account": {
 			"not_found": "Konto nicht gefunden.",
 			"setup": {
-				"link_invalid": "Der Einrichtungslink ist ungültig."
+				"link_invalid": "Der Einrichtungslink ist ungültig.",
+				"already_active": "Einrichtungslinks können nur für noch nicht aktivierte Konten gesendet werden."
 			},
+			"session_invalid": "Deine Sitzung ist abgelaufen oder ungültig. Bitte beginne erneut.",
 			"not_found_by_id": "Kein Konto mit der angegebenen ID gefunden."
 		},
 		"action_token": {
@@ -449,6 +462,8 @@
 			"invalid": "Das Aktionstoken ist ungültig."
 		},
 		"invite": {
+			"mode_invalid": "Ungültige Einladungsart.",
+			"system_permission_denied": "Du hast keine Berechtigung, Systemeinladungen zu erstellen.",
 			"code": {
 				"expired": "Der Einladungscode ist abgelaufen.",
 				"format_invalid": "Der Einladungscode hat ein ungültiges Format.",

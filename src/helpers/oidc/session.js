@@ -63,6 +63,11 @@ export async function setProviderSession(
 	// Associate the account with the session
 	session.loginAccount({ accountId, loginTs, transient: !remember });
 
+	// Rotate the session identifier on login to prevent session fixation
+	if (!session.new) {
+		session.resetIdentifier();
+	}
+
 	// Create grants for each client associated with the session
 	for (const clientId of clients) {
 		assert(typeof clientId === 'string', 'clients must contain an array of client_id strings');

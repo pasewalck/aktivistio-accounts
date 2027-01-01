@@ -36,7 +36,7 @@ export default {
 			}
 			case 'consent': {
 				// Render the consent page if the prompt is for consent
-				return oidcRenderer.consent(req, res, uid, params.clientId);
+				return oidcRenderer.consent(req, res, uid, params.clientId, prompt.details);
 			}
 			default:
 				// If the prompt type is not recognized, return throw an error

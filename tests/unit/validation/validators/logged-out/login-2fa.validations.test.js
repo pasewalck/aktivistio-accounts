@@ -13,7 +13,7 @@ import { mockReq, runValidators, errorFields } from '../../helpers.js';
 
 const SESSION_TOKEN = 'session-login-token-abc';
 const ACCOUNT_ID = crypto.randomUUID();
-const mockAccount = { id: ACCOUNT_ID };
+const mockAccount = { id: ACCOUNT_ID, isActive: true };
 
 describe('login-2fa.validations', () => {
 	beforeEach(() => {

@@ -18,17 +18,10 @@
                 <% if (emailProviders.length > 0) { %>
                     <div class="ml-3">
                         <%= __('auth.invite.whitelist_info') %>
-                        <%
-                            // Map each provider to a link
-                            const links = emailProviders.map((provider, idx) => {
-                                return `<a href="https://${provider}" class="font-medium underline hover:text-blue-600">${provider}</a>`;
-                            });
-                            // Join with commas and "and" before the last one
-                            const formattedLinks = __('auth.invite.whitelist_prefix') + (links.length > 1
-                                ? links.slice(0, -1).join(', ') + ' '+__('common.and')+' ' + links[links.length - 1]
-                                : links[0])
-                        %>
-                        <%- formattedLinks %>
+                        <%= __('auth.invite.whitelist_prefix') %>
+                        <% emailProviders.forEach((provider, index) => { %>
+                            <a href="https://<%= provider %>" class="font-medium underline hover:text-blue-600"><%= provider %></a><% if (index < emailProviders.length - 2) { %>, <% } else if (index === emailProviders.length - 2) { %> <%= __('common.and') %> <% } %>
+                        <% }) %>
                     </div>
                 <% } %>
             </div>

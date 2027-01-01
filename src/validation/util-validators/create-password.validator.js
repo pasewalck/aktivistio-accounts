@@ -1,5 +1,6 @@
 import zxcvbn from 'zxcvbn';
 import localize from '../localize.js';
+import env from '../../helpers/env.js';
 
 /**
  * @param {import("express-validator").ValidationChain} [validationChain]
@@ -10,6 +11,10 @@ export default (validationChain) => {
 		.exists({ checkFalsy: true })
 		.bail()
 		.isString()
+		.bail()
+		.isLength({ max: env.MAX_PASSWORD_LENGTH })
+		.withMessage(localize('validation.password.too_long', env.MAX_PASSWORD_LENGTH))
+		.bail()
 		.isAscii()
 		.withMessage(localize('validation.password.invalid_characters'))
 		.bail()

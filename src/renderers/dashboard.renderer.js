@@ -117,10 +117,12 @@ export default {
 	 * @param {Request} req - The request object.
 	 * @param {Response} res - The response object.
 	 */
-	twoFactorAuth: (req, res) => {
+	twoFactorAuth: (req, res, formData = {}, errors = {}) => {
 		return res.render('pages/dashboard/account/2fa', {
 			title: res.__('account.mfa.title'),
 			has2fa: accountService.twoFactorAuth.get(req.account) != null,
+			formData: formData,
+			errors: errors,
 		});
 	},
 
@@ -262,7 +264,8 @@ export default {
 	 * @param {number} limit - The number of entries per page.
 	 */
 	users: (req, res, search = '', page = 1, limit = 10) => {
-		limit = Math.min(limit, 10);
+		limit = Math.min(Math.max(Number.parseInt(limit, 10) || 10, 1), 10);
+		page = Math.max(Number.parseInt(page, 10) || 1, 1);
 		let users = accountService.getAll();
 
 		if (search) {

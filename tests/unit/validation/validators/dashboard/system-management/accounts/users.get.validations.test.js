@@ -34,4 +34,34 @@ describe('users.get.validations', () => {
 		expect(typeof req.query.limit).toBe('number');
 		expect(req.query.limit).toBe(50);
 	});
+
+	it('fails when limit is zero', async () => {
+		const req = mockReq({ query: { limit: '0' } });
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+	});
+
+	it('fails when limit is negative', async () => {
+		const req = mockReq({ query: { limit: '-1' } });
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+	});
+
+	it('fails when limit is not an integer', async () => {
+		const req = mockReq({ query: { limit: '1.5' } });
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+	});
+
+	it('fails when page is zero', async () => {
+		const req = mockReq({ query: { page: '0' } });
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+	});
+
+	it('fails when page is negative', async () => {
+		const req = mockReq({ query: { page: '-2' } });
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+	});
 });

@@ -310,7 +310,10 @@ export default {
 			return await dashboardAuthRenderer.initAccountPageConsent(res, true, data, errors.mapped());
 		}
 
-		const accountSession = req.session.accountCreation; // Retrieve the account creation session data
+		const accountSession = req.session?.accountCreation; // Retrieve the account creation session data
+		if (!accountSession || !accountSession.inviteCode || !accountSession.username || !accountSession.passwordHash) {
+			throw new ClientError(res.__('validation.account.session_invalid'));
+		}
 		req.session.accountCreation = null; // Clear the session data after use
 
 		// Check if invite code is still valid.
@@ -364,16 +367,20 @@ export default {
 			return await dashboardAuthRenderer.initAccountPageConsent(res, false, data, errors.mapped());
 		}
 
-		const accountSession = req.session.accountSetup; // Retrieve the account creation session data
+		const accountSession = req.session?.accountSetup; // Retrieve the account setup session data
+		if (!accountSession || !accountSession.actionToken || !accountSession.accountId) {
+			throw new ClientError(res.__('validation.account.session_invalid'));
+		}
 
 		if (accountSession.actionToken != data.actionToken)
 			throw new UnexpectedClientError(res.__('validation.action_token.mismatch'));
 
+		let account = await accountService.find.withId(accountSession.accountId);
+		if (!account) throw new ClientError(res.__('validation.account.not_found'));
+
 		accountService.actionToken.consume(ActionTokenTypes.ACCOUNT_SETUP, accountSession.actionToken);
 
 		req.session.accountSetup = null; // Clear the session data after use
-
-		let account = await accountService.find.withId(accountSession.accountId);
 
 		accountService.password.setHash(account, accountSession.passwordHash); // Set the hashed password for the account
 
@@ -390,9 +397,7 @@ export default {
 				break;
 		}
 
-		// Consume the invite code to prevent reuse
-		invitesService.consume(accountSession.inviteCode);
-		// Generate additional invite codes for the new account
+		// Generate additional invite codes for the setup account
 		invitesService.generate.multi(3, {
 			linkedAccount: account,
 			validationDurationDays: 14,

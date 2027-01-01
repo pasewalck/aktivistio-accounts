@@ -11,6 +11,63 @@
     <form class="space-y-6" autocomplete="off" action="<%= urls.action %>" method="post">
         <input type="hidden" value="<%= csrfToken %>" name="_csrf">
 
+        <% if (!details.hasRequestedDetails) { %>
+            <p class="text-sm text-gray-600"><%= __('auth.consent.previously_granted') %></p>
+        <% } %>
+
+        <% if (details.scopes.length > 0) { %>
+            <div>
+                <h3 class="text-sm font-medium text-gray-900"><%= __('auth.consent.requested_scopes') %></h3>
+                <ul class="mt-2 list-disc pl-5 text-sm text-gray-600">
+                    <% details.scopes.forEach((scope) => { %>
+                        <li><%= scope %></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+
+        <% if (details.claims.length > 0) { %>
+            <div>
+                <h3 class="text-sm font-medium text-gray-900"><%= __('auth.consent.requested_claims') %></h3>
+                <ul class="mt-2 list-disc pl-5 text-sm text-gray-600">
+                    <% details.claims.forEach((claim) => { %>
+                        <li><%= claim %></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+
+        <% if (details.resourceScopes.length > 0) { %>
+            <div>
+                <h3 class="text-sm font-medium text-gray-900"><%= __('auth.consent.requested_resources') %></h3>
+                <% details.resourceScopes.forEach(([indicator, scopes]) => { %>
+                    <div class="mt-2 text-sm text-gray-600">
+                        <p class="font-medium"><%= indicator %></p>
+                        <ul class="list-disc pl-5">
+                            <% scopes.forEach((scope) => { %>
+                                <li><%= scope %></li>
+                            <% }) %>
+                        </ul>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+
+        <% if (details.authorizationDetails.length > 0) { %>
+            <div>
+                <h3 class="text-sm font-medium text-gray-900"><%= __('auth.consent.authorization_details') %></h3>
+                <ul class="mt-2 list-disc pl-5 text-sm text-gray-600">
+                    <% details.authorizationDetails.forEach((detail) => { %>
+                        <li><pre class="whitespace-pre-wrap"><%= JSON.stringify(detail, null, 2) %></pre></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+
+        <% if (details.offlineAccess) { %>
+            <p class="text-sm text-gray-600"><%= __('auth.consent.offline_access') %></p>
+        <% } %>
+
         <div>
             <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                 <%= __('auth.consent.verify') %>

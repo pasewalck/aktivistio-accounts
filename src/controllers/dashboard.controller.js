@@ -12,6 +12,7 @@ import mailService from '../services/mail.service.js';
 import env from '../helpers/env.js';
 import { extendUrl } from '../helpers/url.js';
 import { addKeySlot, removeKeySlot } from '../services/launcher.service.js';
+import { hasPermission, Permission } from '../models/roles.js';
 
 /**
  * @typedef {import("express").Request} Request
@@ -71,6 +72,8 @@ export default {
 		auditService.appendAuditLog(req.account, AuditActionType.PASSWORD_CHANGED, req);
 
 		await accountService.password.set(req.account, data.newPassword);
+		const currentSession = await provider.Session.get(provider.createContext(req, res));
+		adapterService.logoutAllSessions(req.account.id, currentSession);
 		res.redirect(extendUrl(env.BASE_URL, 'account').href);
 	},
 
@@ -149,6 +152,13 @@ export default {
 	 * @param {Response} res - The response object.
 	 */
 	accountRemove2faPost: async (req, res) => {
+		const errors = await validationResult(req);
+		const data = await matchedData(req);
+
+		if (!errors.isEmpty()) {
+			return dashboardRenderer.twoFactorAuth(req, res, data, errors.mapped());
+		}
+
 		auditService.appendAuditLog(req.account, AuditActionType.TWO_FACTOR_AUTH_DISABLED, req);
 
 		accountService.twoFactorAuth.set(req.account, null);
@@ -342,6 +352,9 @@ export default {
 		}
 
 		const isSystemInvite = data.inviteMode === 'system';
+		if (isSystemInvite && !hasPermission(req.account.role, Permission.MANAGE_SYSTEM_INVITES)) {
+			throw new ClientError(res.__('validation.invite.system_permission_denied'));
+		}
 
 		invitesService.generate.single({
 			maxUses: parseInt(data.count, 10),
@@ -673,11 +686,13 @@ export default {
 			return dashboardRenderer.manageUser(req, res, data.id, data, errors.mapped());
 		}
 
-		const link = accountService.actionLink.createSetupLink(
-			accountService.find.withId(data.id),
-			PasswordResetChannels.ADMIN,
-			60 * 60 * 25 * 60
-		); // 60 Days
+		const account = accountService.find.withId(data.id);
+		if (!account) throw new ClientError(res.__('validation.account.not_found'));
+		if (account.lastLogin != null) {
+			throw new ClientError(res.__('validation.account.setup.already_active'));
+		}
+
+		const link = accountService.actionLink.createSetupLink(account, PasswordResetChannels.ADMIN, 60 * 60 * 24 * 7); // 7 Days
 		mailService.send.setupLink(link, data.email, res.locals);
 
 		dashboardRenderer.setupEmailSent(res);
@@ -714,7 +729,12 @@ export default {
 	 */
 	logoutPost: async (req, res) => {
 		const session = await provider.Session.get(provider.createContext(req, res));
-		session.destroy();
+		await session.destroy();
+
+		if (req.session) {
+			delete req.session.twoFactorLogin;
+			await new Promise((resolve) => req.session.destroy(() => resolve()));
+		}
 
 		res.redirect(extendUrl(env.BASE_URL, 'login').href);
 	},

@@ -36,6 +36,17 @@ async function getInteractionDetailsNullable(req, res) {
 }
 
 /**
+ * @description Regenerates the Express session to prevent session fixation.
+ * @param {Request} req - The HTTP request object.
+ */
+async function regenerateSession(req) {
+	if (typeof req.session?.regenerate !== 'function') return;
+	await new Promise((resolve, reject) => {
+		req.session.regenerate((error) => (error ? reject(error) : resolve()));
+	});
+}
+
+/**
  * @description Handles the login process by finishing the interaction or setting the provider session and redirecting the user.
  * @param {Response} res - The HTTP response object.
  * @param {Request} req - The HTTP request object.
@@ -92,9 +103,11 @@ export default {
 		} else {
 			// Check the provided username and password against the account service
 			let account = await accountService.checkLogin(data.username, data.password);
+			if (account && !account.isActive) account = false;
 			if (account) {
 				// If the account has two-factor authentication enabled
 				if (accountService.twoFactorAuth.get(account) != null) {
+					await regenerateSession(req);
 					// Generate a unique token for the two-factor login session
 					let token = crypto.randomUUID();
 					req.session.twoFactorLogin = {
@@ -106,6 +119,7 @@ export default {
 					sharedRenderer.twoFactorAuth(res, interactionDetails, token);
 				} else {
 					// If no two-factor authentication, proceed with the login
+					await regenerateSession(req);
 					await doLogin(res, req, interactionDetails, account.id);
 				}
 			} else {
@@ -169,15 +183,16 @@ export default {
 
 			// Retrieve the account for account id from account service.
 			let account = accountService.find.withId(accountId);
-			if (account == null) {
-				// This should never be triggered, as two factor validation is already done in validators!
+			if (account == null || !account.isActive) {
 				throw new UnexpectedClientError(res.__('validation.account.not_found_by_id'));
 			}
 
 			// Verify the provided token against account secret
 			if (accountService.twoFactorAuth.check(account, data.token)) {
-				// If the token is valid, proceed with the login
-				doLogin(res, req, interactionDetails, accountId);
+				// If the token is valid, clear the pending 2FA state, regenerate the session and proceed with the login
+				delete req.session.twoFactorLogin;
+				await regenerateSession(req);
+				await doLogin(res, req, interactionDetails, accountId);
 			} else {
 				// If the token is invalid, throw an error
 				//This should never be triggered, as two factor validation is already done in validators!

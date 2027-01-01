@@ -13,8 +13,19 @@
             </div>
             <div class="mt-5">
                 <% if (has2fa) { %>
-                    <form action="<%= urlUtils.extendUrl(baseUrl, 'account/2fa/remove').href %>" method="post">
+                    <form class="space-y-4 max-w-md" action="<%= urlUtils.extendUrl(baseUrl, 'account/2fa/remove').href %>" method="post">
                         <input type="hidden" value="<%= csrfToken %>" name="_csrf">
+
+                        <%- include("../../../partials/form/input/input-field.ejs", {
+                            field: {
+                                label: __('common.current_password'),
+                                name: "currentPassword",
+                                id: "currentPassword",
+                                type: "password",
+                                required: true
+                            }
+                        }) %>
+
                         <button type="submit" class="inline-flex items-center justify-center px-4 py-2 border border-transparent font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:text-sm">
                             <%= __("account.mfa.remove_button") %>
                         </button>

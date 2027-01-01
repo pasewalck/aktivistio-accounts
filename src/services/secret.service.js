@@ -5,7 +5,7 @@ import secretDriver from '../drivers/secret.driver.js';
  * @param {Function} generator - A function to generate a new secret (can be async or sync)
  * @param {{lifeTime: number, graceTime: number}} [rotation] - Optional settings for secret rotation
  * @param {number} [rotation.lifeTime] - The lifetime of the secret in days. After this period a new secret is generated.
- * @param {number} [rotation.graceTime] - The grace period in seconds during which the secret remains valid after its lifetime has expired.
+ * @param {number} [rotation.graceTime] - The grace period in days during which the secret remains valid after its lifetime has expired.
  * @returns {Promise<Array<string|JSON>>} - An array of secret values
  */
 async function getEntries(name, generator, rotation = false) {
@@ -22,22 +22,23 @@ async function getEntries(name, generator, rotation = false) {
 	// Parse the results into an array
 	let array = results.map((result) => JSON.parse(result.value));
 
-	// If rotation is enabled, check the latest created timestamp
+	// If rotation is enabled, rotate expired secrets and purge ones past their grace period
 	if (rotation) {
 		const dayMultiplier = 60 * 60 * 24;
-		const now = Date.now() / 1000;
-		const latestCreated = results[0].created; // Get the latest created timestamp from the results
+		const now = Math.floor(Date.now() / 1000);
+		const lifetimeSeconds = rotation.lifeTime * dayMultiplier;
+		const graceSeconds = (rotation.graceTime ?? 0) * dayMultiplier;
+		const latestCreated = results[0].created;
 
-		// Check if the latest entry is older than the lifetime
-		if (latestCreated < now - rotation.lifeTime * dayMultiplier) {
+		// Generate a new secret once the latest one has exceeded its lifetime
+		if (latestCreated + lifetimeSeconds <= now) {
 			const newEntry = await generator();
 			addEntry(name, newEntry);
-			array.unshift(newEntry); // Add new entry to the front of the array
+			array.unshift(newEntry);
 		}
-		// Check if the latest entry is older than the grace time
-		else if (latestCreated < now - rotation.lifeTime * dayMultiplier - rotation.graceTime * dayMultiplier) {
-			secretDriver.cleanEntries(name, Date.now() / 1000 - rotation.lifeTime * dayMultiplier);
-		}
+
+		// Remove secrets whose lifetime and grace period have both elapsed
+		secretDriver.cleanEntries(name, now - lifetimeSeconds - graceSeconds);
 	}
 
 	return array;
@@ -59,7 +60,8 @@ function addEntry(name, value) {
  * @returns {JSON|String}
  */
 async function getEntry(name, generator, rotation = false) {
-	return await getEntries(name, generator, rotation)[0];
+	const entries = await getEntries(name, generator, rotation);
+	return entries[0];
 }
 
 export default {

@@ -71,3 +71,11 @@ describe('MANAGE_ADVANCED permission', () => {
 		}
 	});
 });
+
+describe('unknown roles', () => {
+	it('returns false without throwing for invalid role values', () => {
+		expect(hasPermission(99, Permission.MANAGE_USERS)).toBe(false);
+		expect(hasPermission('__proto__', Permission.MANAGE_USERS)).toBe(false);
+		expect(hasPermission(undefined, Permission.MANAGE_USERS)).toBe(false);
+	});
+});

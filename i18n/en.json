@@ -58,7 +58,13 @@
 		"consent": {
 			"abort": "Abort",
 			"confirm_access": "Please verify using your account to proceed with login.",
-			"verify": "Verify"
+			"verify": "Verify",
+			"previously_granted": "This application is asking you to confirm previously granted access.",
+			"requested_scopes": "Requested permissions",
+			"requested_claims": "Requested account information",
+			"requested_resources": "Requested resource permissions",
+			"authorization_details": "Requested authorization details",
+			"offline_access": "This application is requesting offline access to your account."
 		},
 		"consent_page": {
 			"title": "Consent Required",
@@ -356,6 +362,10 @@
 		"error_icon_alt": "Error Icon"
 	},
 	"validation": {
+		"pagination": {
+			"page_invalid": "Page must be a positive integer.",
+			"limit_invalid": "Limit must be an integer between 1 and 1000."
+		},
 		"feedback": {
 			"role_required": "A role is required.",
 			"role_invalid": "Role supplied is not valid.",
@@ -383,6 +393,7 @@
 			"characters_allowed": "Only letters and numbers are allowed.",
 			"confirmation_required": "Password needs to be confirmed.",
 			"incorrect": "The password is incorrect.",
+			"too_long": "Your password must be no more than %s characters.",
 			"hint": {
 				"straight_rows_of_keys_are_easy_to_guess": "Straight rows of keys are easy to guess.",
 				"short_keyboard_patterns_are_easy_to_guess": "Short keyboard patterns are easy to guess.",
@@ -442,8 +453,10 @@
 		"account": {
 			"not_found": "Account not found.",
 			"setup": {
-				"link_invalid": "The setup link is invalid."
+				"link_invalid": "The setup link is invalid.",
+				"already_active": "Account setup links can only be sent for accounts that have not been activated."
 			},
+			"session_invalid": "Your session has expired or is invalid. Please start again.",
 			"not_found_by_id": "No account found with the provided ID."
 		},
 		"action_token": {
@@ -451,6 +464,8 @@
 			"invalid": "The action token is invalid."
 		},
 		"invite": {
+			"mode_invalid": "Invalid invite mode.",
+			"system_permission_denied": "You do not have permission to create system invites.",
 			"code": {
 				"expired": "The invite code has expired.",
 				"format_invalid": "The invite code has an invalid format.",

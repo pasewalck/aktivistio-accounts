@@ -90,7 +90,7 @@ export default {
 		profile: ['name'],
 	},
 	pkce: {
-		required: () => false,
+		required: () => true,
 	},
 	jwks: {
 		keys: await secretService.getEntries(

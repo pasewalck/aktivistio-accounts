@@ -78,7 +78,7 @@ describe('shared.controller', () => {
 		it('should proceed to 2FA if account has 2FA enabled and validated', async () => {
 			vi.mocked(validationResult).mockResolvedValue({ isEmpty: () => true });
 			vi.mocked(matchedData).mockResolvedValue({ username: 'testuser', password: 'password' });
-			const mockAccount = { id: 'acc1' };
+			const mockAccount = { id: 'acc1', isActive: true };
 			vi.mocked(accountService.checkLogin).mockResolvedValue(mockAccount);
 			vi.mocked(accountService.twoFactorAuth.get).mockReturnValue({});
 
@@ -99,7 +99,7 @@ describe('shared.controller', () => {
 		it('should doLogin directly if 2FA is NOT enabled', async () => {
 			vi.mocked(validationResult).mockResolvedValue({ isEmpty: () => true });
 			vi.mocked(matchedData).mockResolvedValue({ username: 'testuser', password: 'password' });
-			const mockAccount = { id: 'acc1', username: 'testuser' };
+			const mockAccount = { id: 'acc1', username: 'testuser', isActive: true };
 			vi.mocked(accountService.checkLogin).mockResolvedValue(mockAccount);
 			vi.mocked(accountService.twoFactorAuth.get).mockReturnValue(null);
 			vi.mocked(accountService.find.withId).mockReturnValue(mockAccount);
@@ -164,7 +164,7 @@ describe('shared.controller', () => {
 			vi.mocked(validationResult).mockResolvedValue({ isEmpty: () => true });
 			vi.mocked(matchedData).mockResolvedValue({ twoFactorLoginToken: 'token', token: '123456' });
 			req.session.twoFactorLogin = { accountId: 'acc1', loginToken: 'token' };
-			const mockAccount = { id: 'acc1' };
+			const mockAccount = { id: 'acc1', isActive: true };
 			vi.mocked(accountService.find.withId).mockReturnValue(mockAccount);
 			vi.mocked(accountService.twoFactorAuth.check).mockReturnValue(true);
 			vi.mocked(setProviderSession);
@@ -183,7 +183,7 @@ describe('shared.controller', () => {
 			vi.mocked(validationResult).mockResolvedValue({ isEmpty: () => true });
 			vi.mocked(matchedData).mockResolvedValue({ twoFactorLoginToken: 'token', token: 'invalid' });
 			req.session.twoFactorLogin = { accountId: 'acc1', loginToken: 'token' };
-			const mockAccount = { id: 'acc1' };
+			const mockAccount = { id: 'acc1', isActive: true };
 			vi.mocked(accountService.find.withId).mockReturnValue(mockAccount);
 			vi.mocked(accountService.twoFactorAuth.check).mockReturnValue(false);
 
