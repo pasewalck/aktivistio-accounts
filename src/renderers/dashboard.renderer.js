@@ -81,7 +81,7 @@ export default {
 	 */
 	manageService: (req, res, currentClientId = null, formData = {}, errors = {}) => {
 		const toListText = (value) => {
-			if (Array.isArray(value)) return value.join('\n');
+			if (Array.isArray(value)) return value.join(',');
 			if (typeof value === 'string') return value;
 			return '';
 		};
