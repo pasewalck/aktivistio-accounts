@@ -11,7 +11,7 @@ export class Account {
 	 * @param {string} username - The username associated with the account.
 	 * @param {number} roleId - The role identifier associated with the account.
 	 * @param {boolean} isActive
-	 * @param {number|null} lastLogin
+	 * @param {number|null} lastLogin - Integer date (YYYYMMDD) of the last login day, or null
 	 */
 	constructor(id, username, roleId, isActive, lastLogin) {
 		this.id = id;

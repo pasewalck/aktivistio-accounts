@@ -62,7 +62,8 @@
                                 <div class="text-xs text-gray-500">
                                     <%= __('admin.user_list.last_login') %>:
                                     <% if (user.lastLogin) { %>
-                                        <%= new Date(user.lastLogin * 1000).toLocaleString() %>
+                                        <% var lastLogin = String(user.lastLogin) %>
+                                        <%= new Date(Number(lastLogin.slice(0, 4)), Number(lastLogin.slice(4, 6)) - 1, Number(lastLogin.slice(6, 8))).toLocaleDateString() %>
                                     <% } else { %>
                                         <%= __('admin.user_list.never') %>
                                     <% } %>

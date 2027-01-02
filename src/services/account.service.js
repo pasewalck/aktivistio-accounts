@@ -43,7 +43,7 @@ async function checkLogin(username, password) {
 }
 
 /**
- * @description Update last login of account to current time.
+ * @description Update last login day of account to the current day.
  * @param {Account} account - The account
  */
 function registerLogin(account) {
@@ -51,9 +51,9 @@ function registerLogin(account) {
 }
 
 /**
- * @description Update last login of account to current time.
+ * @description Get last login day of account.
  * @param {Account} account - The account
- * @returns {number|null} - Integer representing time in seconds or null for no data
+ * @returns {number|null} - Integer date (YYYYMMDD) or null for no data
  */
 function getLastLogin(account) {
 	return userdataDriver.getAccountLastLoginById(account.id);
