@@ -275,6 +275,24 @@ export class AuditActionType {
 		replaceActionTypes: [],
 	};
 
+	static KEYSLOT_ADDED = {
+		id: 29,
+		type: 'KEYSLOT_ADDED',
+		displayName: 'Database Encryption Key Slot Added',
+		alertLevel: 1,
+		targetType: 'keyslot',
+		replaceActionTypes: [],
+	};
+
+	static KEYSLOT_REMOVED = {
+		id: 30,
+		type: 'KEYSLOT_REMOVED',
+		displayName: 'Database Encryption Key Slot Removed',
+		alertLevel: 2,
+		targetType: 'keyslot',
+		replaceActionTypes: [],
+	};
+
 	/**
 	 * @description Get all defined action types as an array.
 	 * @returns {Array<Object>} - An array of all action type objects.
@@ -310,6 +328,8 @@ export class AuditActionType {
 			AuditActionType.USER_DELETED_BY_ADMIN,
 			AuditActionType.ACCOUNT_SETUP_EMAIL_SENT_BY_ADMIN,
 			AuditActionType.USER_ROLE_UPDATED_BY_ADMIN,
+			AuditActionType.KEYSLOT_ADDED,
+			AuditActionType.KEYSLOT_REMOVED,
 		];
 	}
 

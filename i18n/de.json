@@ -84,6 +84,7 @@
 			"target_type_account": "Benutzerkonto",
 			"target_type_service": "Dienst",
 			"target_type_invite": "Einladung",
+			"target_type_keyslot": "Verschlüsselungs-Schlüsselslot",
 			"target_type_system": "System"
 		},
 		"invite": {

@@ -2,14 +2,22 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { validationResult, matchedData } from 'express-validator';
 import dashboardController from '../../../src/controllers/dashboard.controller.js';
 import dashboardRenderer from '../../../src/renderers/dashboard.renderer.js';
-import { addKeySlot, removeKeySlot } from '../../../src/services/launcher.service.js';
+import auditService from '../../../src/services/audit.service.js';
+import { addKeySlot, removeKeySlot, getKeysSlots } from '../../../src/services/launcher.service.js';
+import { AuditActionType } from '../../../src/models/audit-action-types.js';
 import { ClientError } from '../../../src/models/errors.js';
 
 vi.mock('express-validator');
 vi.mock('../../../src/renderers/dashboard.renderer.js');
+vi.mock('../../../src/services/audit.service.js', () => ({
+	default: {
+		appendAuditLog: vi.fn(),
+	},
+}));
 vi.mock('../../../src/services/launcher.service.js', () => ({
 	addKeySlot: vi.fn(),
 	removeKeySlot: vi.fn(),
+	getKeysSlots: vi.fn(),
 }));
 
 describe('dashboard.controller advanced encryption', () => {
@@ -17,7 +25,8 @@ describe('dashboard.controller advanced encryption', () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		req = { __: vi.fn((key) => key) };
+		vi.mocked(getKeysSlots).mockReturnValue([]);
+		req = { __: vi.fn((key) => key), account: { id: 'admin1', username: 'admin' } };
 		res = {
 			render: vi.fn(),
 			redirect: vi.fn(),
@@ -48,11 +57,21 @@ describe('dashboard.controller advanced encryption', () => {
 		it('removes the key slot and redirects on success', async () => {
 			vi.mocked(validationResult).mockResolvedValue({ isEmpty: () => true });
 			vi.mocked(matchedData).mockResolvedValue({ idIndex: 1 });
+			vi.mocked(getKeysSlots).mockReturnValue([
+				{ idIndex: 0, name: 'Primary' },
+				{ idIndex: 1, name: 'Backup' },
+			]);
 			removeKeySlot.mockReturnValue(true);
 
 			await dashboardController.advancedEncryptionKillPost(req, res);
 
 			expect(removeKeySlot).toHaveBeenCalledWith(1);
+			expect(auditService.appendAuditLog).toHaveBeenCalledWith(
+				req.account,
+				AuditActionType.KEYSLOT_REMOVED,
+				'1',
+				'Backup'
+			);
 			expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining('advanced/encryption'));
 		});
 
@@ -93,11 +112,21 @@ describe('dashboard.controller advanced encryption', () => {
 				name: 'My Keyslot',
 				passwordCurrent: 'current-password',
 			});
+			vi.mocked(getKeysSlots).mockReturnValue([
+				{ idIndex: 0, name: 'Primary' },
+				{ idIndex: 1, name: 'My Keyslot' },
+			]);
 			addKeySlot.mockReturnValue(true);
 
 			await dashboardController.advancedEncryptionAddPost(req, res);
 
 			expect(addKeySlot).toHaveBeenCalledWith('new-password', 'My Keyslot', 'current-password');
+			expect(auditService.appendAuditLog).toHaveBeenCalledWith(
+				req.account,
+				AuditActionType.KEYSLOT_ADDED,
+				'1',
+				'My Keyslot'
+			);
 			expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining('advanced/encryption'));
 		});
 

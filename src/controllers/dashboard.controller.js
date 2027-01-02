@@ -12,7 +12,7 @@ import { PasswordResetChannels } from '../models/action-token-types.js';
 import mailService from '../services/mail.service.js';
 import env from '../helpers/env.js';
 import { extendUrl } from '../helpers/url.js';
-import { addKeySlot, removeKeySlot } from '../services/launcher.service.js';
+import { addKeySlot, removeKeySlot, getKeysSlots } from '../services/launcher.service.js';
 import { hasPermission, Permission } from '../models/roles.js';
 
 /**
@@ -433,8 +433,16 @@ export default {
 				return dashboardRenderer.advancedEncryptionKillPage(req, res, data.idIndex, data, errors.mapped());
 			else throw new ClientError(errors.array()[0].msg);
 		}
-		if (removeKeySlot(data.idIndex)) res.redirect(extendUrl(env.BASE_URL, 'advanced/encryption').href);
-		else throw new ClientError('Failed to remove keyslot!');
+		const removedSlot = getKeysSlots().find((slot) => slot.idIndex === data.idIndex);
+		if (removeKeySlot(data.idIndex)) {
+			auditService.appendAuditLog(
+				req.account,
+				AuditActionType.KEYSLOT_REMOVED,
+				String(data.idIndex),
+				removedSlot?.name ?? null
+			);
+			res.redirect(extendUrl(env.BASE_URL, 'advanced/encryption').href);
+		} else throw new ClientError('Failed to remove keyslot!');
 	},
 	/**
 	 * @description Handles the request to render advanved encryption page.
@@ -448,9 +456,16 @@ export default {
 		if (!errors.isEmpty()) {
 			return dashboardRenderer.advancedEncryption(req, res, data, errors.mapped());
 		}
-		if (addKeySlot(data.password, data.name, data.passwordCurrent))
+		if (addKeySlot(data.password, data.name, data.passwordCurrent)) {
+			const addedSlot = getKeysSlots().at(-1);
+			auditService.appendAuditLog(
+				req.account,
+				AuditActionType.KEYSLOT_ADDED,
+				addedSlot ? String(addedSlot.idIndex) : null,
+				addedSlot?.name ?? data.name ?? null
+			);
 			res.redirect(extendUrl(env.BASE_URL, 'advanced/encryption').href);
-		else throw new ClientError('Password supplied was incorrect. Failed to add keyslot!');
+		} else throw new ClientError('Password supplied was incorrect. Failed to add keyslot!');
 	},
 
 	/**

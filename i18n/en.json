@@ -84,6 +84,7 @@
 			"target_type_account": "User account",
 			"target_type_service": "Service",
 			"target_type_invite": "Invite",
+			"target_type_keyslot": "Encryption key slot",
 			"target_type_system": "System"
 		},
 		"invite": {

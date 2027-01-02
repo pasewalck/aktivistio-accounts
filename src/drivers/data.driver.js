@@ -161,7 +161,7 @@ export default {
 	 * @description Inserts a new entry into the audit log.
 	 * @param {String} accountId - The ID of the source account.
 	 * @param {AuditActionType} actionType - The type of action.
-	 * @param {String} targetType - The type of target (account, service, invite).
+	 * @param {String} targetType - The type of target (account, service, invite, keyslot).
 	 * @param {String|null} targetId - The target identifier.
 	 * @param {String|null} targetName - A snapshot of the target name.
 	 */
@@ -410,7 +410,7 @@ export default {
 
 	/**
 	 * @description Retrieves the oldest system audit log entry.
-	 * System entries are service, invite and legacy system actions plus cross-account actions.
+	 * System entries are service, invite, keyslot and legacy system actions plus cross-account actions.
 	 * @returns {Object|null} - An object representing an audit log entry or null.
 	 */
 	getFirstEntryFullSystemAuditLog: () => {
@@ -422,7 +422,7 @@ export default {
             FROM audit_log
             LEFT JOIN accounts ON accounts.id = audit_log.account_id
             WHERE (
-                target_type IN ('service', 'invite', 'system')
+                target_type IN ('service', 'invite', 'keyslot', 'system')
                 OR (target_type = 'account' AND target_id IS NOT NULL AND target_id != account_id)
             )
             ORDER BY end_time ASC
@@ -447,7 +447,7 @@ export default {
 
 	/**
 	 * @description Retrieves the full system audit log since a given time.
-	 * System entries are service, invite and legacy system actions plus cross-account actions.
+	 * System entries are service, invite, keyslot and legacy system actions plus cross-account actions.
 	 * @param {Number|null} since - Filter event by time.
 	 * @returns {Array<Object>} - An array of objects representing system audit log entries.
 	 */
@@ -460,7 +460,7 @@ export default {
             FROM audit_log
             LEFT JOIN accounts ON accounts.id = audit_log.account_id
             WHERE (
-                target_type IN ('service', 'invite', 'system')
+                target_type IN ('service', 'invite', 'keyslot', 'system')
                 OR (target_type = 'account' AND target_id IS NOT NULL AND target_id != account_id)
             ) AND end_time >= ?
         `
