@@ -768,7 +768,7 @@ export default {
 		if (!errors.isEmpty()) {
 			throw new ClientError(errors.array()[0].msg);
 		}
-		dashboardRenderer.auditLog(req, res, data.weeks ? data.weeks : 1);
+		dashboardRenderer.auditLog(req, res, data.page, data.limit);
 	},
 
 	/**
@@ -783,7 +783,7 @@ export default {
 		if (!errors.isEmpty()) {
 			throw new ClientError(errors.array()[0].msg);
 		}
-		dashboardRenderer.systemAuditLog(req, res, data.weeks ? data.weeks : 1);
+		dashboardRenderer.systemAuditLog(req, res, data.page, data.limit);
 	},
 
 	/**

@@ -321,9 +321,12 @@
 			"recovery_methods": {}
 		},
 		"audit_log": {
-			"entries_since": "Audit log entries since %s weeks.",
-			"view_more": "View more entries.",
-			"no_more_entries": "No more entries exist.",
+			"previous": "Previous",
+			"next": "Next",
+			"showing": "Showing",
+			"of": "of",
+			"results": "results",
+			"empty": "No audit log entries found.",
 			"retention_notice": "Old audit log entries are automatically deleted after %s days."
 		},
 		"id": {

@@ -321,9 +321,12 @@
 			"recovery_methods": {}
 		},
 		"audit_log": {
-			"entries_since": "Audit-Protokolleinträge seit %s Wochen.",
-			"view_more": "Weitere Einträge anzeigen.",
-			"no_more_entries": "Es existieren keine weiteren Einträge.",
+			"previous": "Zurück",
+			"next": "Weiter",
+			"showing": "Anzeigen von",
+			"of": "von",
+			"results": "Ergebnissen",
+			"empty": "Keine Audit-Protokolleinträge gefunden.",
 			"retention_notice": "Alte Audit-Protokolleinträge werden nach %s Tagen automatisch gelöscht."
 		},
 		"id": {

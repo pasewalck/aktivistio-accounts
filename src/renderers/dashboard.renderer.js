@@ -376,26 +376,33 @@ export default {
 
 	/**
 	 * @description Renders the audit log page.
-	 * Displays a list of audit logs. Either since last login or all of them.
+	 * Displays a paginated list of audit logs.
 	 * @param {Request} req - The request object.
 	 * @param {Response} res - The response object.
-	 * @param {boolean} onlySinceLastLogin -
+	 * @param {number} page - The page number.
+	 * @param {number} limit - The maximum number of entries per page.
 	 */
-	auditLog: (req, res, weeksBack) => {
-		// Fetch the full audit log
-		const since = Math.round(Date.now() / 1000) - weeksBack * 60 * 60 * 24 * 7;
-		const auditLog = auditService.getFullAuditLog(req.account, since);
-		const firstEntry = auditService.getFirstEntryFullAuditLog(req.account);
+	auditLog: (req, res, page = 1, limit = 10) => {
+		limit = Math.min(Math.max(Number.parseInt(limit, 10) || 10, 1), 10);
+		page = Math.max(Number.parseInt(page, 10) || 1, 1);
 
-		// Sort the audit log entries by timestamp in descending order
+		const auditLog = auditService.getFullAuditLog(req.account, null);
 		auditLog.sort((a, b) => new Date(b.time) - new Date(a.time));
+
+		const totalEntries = auditLog.length;
+		const totalPages = Math.ceil(totalEntries / limit);
+		const offset = (page - 1) * limit;
+		const paginatedAuditLog = auditLog.slice(offset, offset + limit);
+
 		return res.render('pages/dashboard/account/audit-log', {
 			title: res.__('account.audit.title'),
-			weeksBack,
-			moreEntries: firstEntry ? since > firstEntry.time : false,
 			auditLogRetentionEnabled: env.AUDIT_LOG.DO_CLEANUP,
 			auditLogRetentionDays: env.AUDIT_LOG.RETENTION_DAYS,
-			auditLog,
+			auditLog: paginatedAuditLog,
+			page,
+			limit,
+			totalPages,
+			totalEntries,
 		});
 	},
 
@@ -403,16 +410,30 @@ export default {
 	 * @description Renders the system audit log page.
 	 * @param {Request} req - The request object.
 	 * @param {Response} res - The response object.
-	 * @param {number} weeksBack - Number of weeks to display.
+	 * @param {number} page - The page number.
+	 * @param {number} limit - The maximum number of entries per page.
 	 */
-	systemAuditLog: (req, res, weeksBack) => {
-		const since = Math.round(Date.now() / 1000) - weeksBack * 60 * 60 * 24 * 7;
-		const entries = auditService.getSystemFullAuditLog(since);
+	systemAuditLog: (req, res, page = 1, limit = 10) => {
+		limit = Math.min(Math.max(Number.parseInt(limit, 10) || 10, 1), 10);
+		page = Math.max(Number.parseInt(page, 10) || 1, 1);
+
+		const entries = auditService.getSystemFullAuditLog(null);
+		entries.sort((a, b) => new Date(b.time) - new Date(a.time));
+
+		const totalEntries = entries.length;
+		const totalPages = Math.ceil(totalEntries / limit);
+		const offset = (page - 1) * limit;
+		const paginatedEntries = entries.slice(offset, offset + limit);
+
 		const accountTargetIds = new Set(
-			entries.filter((entry) => entry.targetType === 'account' && entry.targetId).map((entry) => entry.targetId)
+			paginatedEntries
+				.filter((entry) => entry.targetType === 'account' && entry.targetId)
+				.map((entry) => entry.targetId)
 		);
 		const serviceTargetIds = new Set(
-			entries.filter((entry) => entry.targetType === 'service' && entry.targetId).map((entry) => entry.targetId)
+			paginatedEntries
+				.filter((entry) => entry.targetType === 'service' && entry.targetId)
+				.map((entry) => entry.targetId)
 		);
 		const accountsById = accountTargetIds.size
 			? new Map(accountService.getAll().map((account) => [account.id, account]))
@@ -421,7 +442,7 @@ export default {
 			? new Map(oidcClientService.list().map((client) => [client.client_id, client]))
 			: new Map();
 
-		const auditLog = entries.map((entry) => {
+		const auditLog = paginatedEntries.map((entry) => {
 			let targetName = entry.targetName ?? null;
 			let targetDeleted = false;
 			if (entry.targetId) {
@@ -438,16 +459,16 @@ export default {
 			const sourceDeleted = Boolean(entry.accountId) && !entry.sourceUsername;
 			return { ...entry, targetName, targetDeleted, sourceDeleted };
 		});
-		const firstEntry = auditService.getFirstEntryFullSystemAuditLog();
 
-		auditLog.sort((a, b) => new Date(b.time) - new Date(a.time));
 		return res.render('pages/dashboard/system-audit-log', {
 			title: res.__('title.system_audit_log'),
-			weeksBack,
-			moreEntries: firstEntry ? since > firstEntry.time : false,
 			auditLogRetentionEnabled: env.AUDIT_LOG.DO_CLEANUP,
 			auditLogRetentionDays: env.AUDIT_LOG.RETENTION_DAYS,
 			auditLog,
+			page,
+			limit,
+			totalPages,
+			totalEntries,
 		});
 	},
 
