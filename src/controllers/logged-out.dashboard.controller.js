@@ -128,7 +128,7 @@ export default {
 				auditService.appendAuditLog(account, AuditActionType.PASSWORD_RECOVERY_WITH_TOKEN_STARTED);
 				// Redirect user to url allowing password reset
 				res.redirect(
-					accountService.actionLink.createRecoveryLink(account, PasswordResetChannels.RECOVERY_TOKEN)
+					accountService.actionLink.createRecoveryLink(account, PasswordResetChannels.RECOVERY_TOKEN).href
 				);
 				break;
 			default:

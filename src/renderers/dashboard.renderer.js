@@ -42,7 +42,7 @@ function normalizeAuditPageParams(page, limit) {
  * @param {number} totalPages - The total number of pages.
  * @returns {Array<number>} - Page numbers to render.
  */
-function buildAuditPageNumbers(page, totalPages) {
+function buildPageNumbers(page, totalPages) {
 	if (totalPages <= 1) return [];
 	const start = Math.max(1, Math.min(page - AUDIT_LOG_PAGE_RADIUS, totalPages - AUDIT_LOG_PAGE_RADIUS * 2));
 	const end = Math.min(totalPages, start + AUDIT_LOG_PAGE_RADIUS * 2);
@@ -365,6 +365,7 @@ export default {
 			totalPages: totalPages,
 			totalUsers: totalUsers,
 			limit: limit,
+			pageNumbers: buildPageNumbers(page, totalPages),
 		});
 	},
 
@@ -428,7 +429,7 @@ export default {
 			limit: normalized.limit,
 			totalPages,
 			totalEntries,
-			pageNumbers: buildAuditPageNumbers(result.page, totalPages),
+			pageNumbers: buildPageNumbers(result.page, totalPages),
 		});
 	},
 
@@ -490,7 +491,7 @@ export default {
 			limit: normalized.limit,
 			totalPages,
 			totalEntries,
-			pageNumbers: buildAuditPageNumbers(result.page, totalPages),
+			pageNumbers: buildPageNumbers(result.page, totalPages),
 		});
 	},
 
