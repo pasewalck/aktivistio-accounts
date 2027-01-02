@@ -4,6 +4,7 @@ import { matchedData, validationResult } from 'express-validator';
 import accountService from '../services/account.service.js';
 import invitesService from '../services/invites.service.js';
 import adapterService from '../services/adapter.service.js';
+import oidcClientService from '../services/oidc-client.service.js';
 import auditService from '../services/audit.service.js';
 import { AuditActionType } from '../models/audit-action-types.js';
 import { ClientError } from '../models/errors.js';
@@ -23,6 +24,34 @@ import { hasPermission, Permission } from '../models/roles.js';
  * @typedef {import("express").Response} Response
  * Represents an HTTP response in Express.
  */
+/**
+ * @description Sanitizes service form data before re-rendering after errors.
+ * @param {Object} body - Raw request body.
+ * @returns {Object} - Safe form data without passwords or CSRF token.
+ */
+function sanitizeServiceFormData(body = {}) {
+	const safe = { ...body };
+	delete safe.adminPassword;
+	delete safe.deletePermAdminPassword;
+	delete safe.deleteAdminConfirm;
+	delete safe._csrf;
+	return safe;
+}
+
+/**
+ * @description Converts a service ClientError into express-validator style field errors.
+ * @param {Response} res - The response object (for translations).
+ * @param {ClientError} error - The thrown error, optionally carrying validationErrors.
+ * @returns {Object} - Mapped field errors keyed by form field name.
+ */
+function clientErrorToFieldErrors(res, error) {
+	if (error.validationErrors) {
+		return Object.fromEntries(
+			Object.entries(error.validationErrors).map(([field, key]) => [field, { msg: res.__(key) }])
+		);
+	}
+	return { client_id: { msg: res.__(error.message) } };
+}
 
 export default {
 	/**
@@ -447,41 +476,57 @@ export default {
 	 */
 	serviceAdd: async (req, res) => {
 		dashboardRenderer.manageService(req, res, null, {
-			configuration: JSON.stringify(
-				{
-					client_name: 'Example Name',
-					client_id: 'exampleClientId',
-					client_uri: 'https://example.com',
-					client_secret: 'exampleSecret',
-					grant_types: ['authorization_code'],
-					redirect_uris: ['https://example.com/done'],
-					response_types: ['code'],
-				},
-				null,
-				'  '
-			),
+			client_id: '',
+			client_name: '',
+			application_type: 'web',
+			token_endpoint_auth_method: 'client_secret_basic',
+			grant_types: ['authorization_code'],
+			response_types: ['code'],
+			redirect_uris: '',
+			post_logout_redirect_uris: '',
+			client_uri: '',
+			initiate_login_uri: '',
+			logo_uri: '',
+			hidden: false,
+			advanced: '{}',
+			hasSecret: false,
 		});
 	},
 
 	/**
 	 * @description Handles the POST request to add a new service.
-	 * Validates the request data and saves the service configuration if valid.
 	 * @param {Request} req - The request object.
 	 * @param {Response} res - The response object.
 	 */
 	serviceAddPost: async (req, res) => {
 		const errors = await validationResult(req);
-		const data = await matchedData(req);
 
 		if (!errors.isEmpty()) {
-			return dashboardRenderer.manageService(req, res, null, data, errors.mapped());
+			return dashboardRenderer.manageService(req, res, null, sanitizeServiceFormData(req.body), errors.mapped());
 		}
 
-		const configuration = JSON.parse(data.configuration);
-		const newClientId = configuration['client_id'];
-		adapterService.setEntry('Client', newClientId, configuration);
+		let result;
+		try {
+			result = oidcClientService.create(req.body);
+			auditService.appendAuditLog(req.account, AuditActionType.SERVICE_CREATED, req);
+		} catch (error) {
+			if (error instanceof ClientError) {
+				return dashboardRenderer.manageService(
+					req,
+					res,
+					null,
+					sanitizeServiceFormData(req.body),
+					clientErrorToFieldErrors(res, error)
+				);
+			}
+			throw error;
+		}
 
-		res.redirect(extendUrl(env.BASE_URL, 'services').href);
+		if (result.secret) {
+			return dashboardRenderer.serviceSecret(req, res, result.client.client_id, result.secret);
+		}
+
+		res.redirect(extendUrl(env.BASE_URL, 'services', 'edit', result.client.client_id).href);
 	},
 
 	/**
@@ -497,73 +542,117 @@ export default {
 			throw new ClientError(errors.array()[0].msg);
 		}
 
-		const clientId = data.id;
-		dashboardRenderer.manageService(req, res, clientId, {
-			configuration: JSON.stringify(adapterService.getEntry('Client', clientId), null, '  '),
-		});
+		const clientId = data.id || req.params.id;
+		const client = oidcClientService.findForAdmin(clientId);
+		if (!client) throw new ClientError(res.__('adapter.client.not_found'));
+
+		dashboardRenderer.manageService(req, res, clientId, client);
 	},
 
 	/**
 	 * @description Handles the POST request to save changes to an existing service.
-	 * Validates the request data and updates the service configuration if valid.
 	 * @param {Request} req - The request object.
 	 * @param {Response} res - The response object.
 	 */
 	serviceEditSavePost: async (req, res) => {
 		const errors = await validationResult(req);
 		const data = await matchedData(req);
-		const clientId = data.id;
+		const clientId = req.params.id || data.id;
 
 		if (!errors.isEmpty()) {
-			if (!clientId) {
-				throw new ClientError(errors.array()[0].msg);
-			} else {
-				return dashboardRenderer.manageService(req, res, clientId, data, errors.mapped());
+			if (!clientId) throw new ClientError(errors.array()[0].msg);
+			const client = oidcClientService.findForAdmin(clientId);
+			if (!client) throw new ClientError(res.__('adapter.client.not_found'));
+			return dashboardRenderer.manageService(
+				req,
+				res,
+				clientId,
+				{ ...client, ...sanitizeServiceFormData(req.body) },
+				errors.mapped()
+			);
+		}
+
+		let result;
+		try {
+			result = oidcClientService.update(clientId, req.body);
+			auditService.appendAuditLog(req.account, AuditActionType.SERVICE_UPDATED, req);
+		} catch (error) {
+			if (error instanceof ClientError) {
+				const client = oidcClientService.findForAdmin(clientId);
+				if (!client) throw new ClientError(res.__('adapter.client.not_found'));
+				return dashboardRenderer.manageService(
+					req,
+					res,
+					clientId,
+					{ ...client, ...sanitizeServiceFormData(req.body) },
+					clientErrorToFieldErrors(res, error)
+				);
 			}
+			throw error;
 		}
 
-		const configuration = JSON.parse(data.configuration);
-		const newClientId = configuration['client_id'];
-
-		// Remove the old entry if the client ID has changed
-		if (newClientId !== clientId) {
-			adapterService.removeEntry('Client', clientId);
+		if (result.secret) {
+			return dashboardRenderer.serviceSecret(req, res, clientId, result.secret);
 		}
-		adapterService.setEntry('Client', newClientId, configuration);
 
-		res.redirect(extendUrl(env.BASE_URL, 'services', 'edit', newClientId).href);
+		res.redirect(extendUrl(env.BASE_URL, 'services', 'edit', clientId).href);
+	},
+
+	/**
+	 * @description Handles rotating the client secret for a service.
+	 * @param {Request} req - The request object.
+	 * @param {Response} res - The response object.
+	 */
+	serviceRotateSecretPost: async (req, res) => {
+		const errors = await validationResult(req);
+		const data = await matchedData(req);
+		const clientId = req.params.id || data.id;
+
+		if (!errors.isEmpty()) {
+			const client = oidcClientService.findForAdmin(clientId);
+			if (!client) throw new ClientError(res.__('adapter.client.not_found'));
+			return dashboardRenderer.manageService(req, res, clientId, client, errors.mapped());
+		}
+
+		let result;
+		try {
+			result = oidcClientService.rotateSecret(clientId);
+			auditService.appendAuditLog(req.account, AuditActionType.SERVICE_SECRET_ROTATED, req);
+		} catch (error) {
+			if (error instanceof ClientError) {
+				throw new ClientError(res.__(error.message));
+			}
+			throw error;
+		}
+
+		dashboardRenderer.serviceSecret(req, res, clientId, result.secret);
 	},
 
 	/**
 	 * @description Handles the POST request to delete an existing service.
-	 * Validates the request data and removes the service if valid.
 	 * @param {Request} req - The request object.
 	 * @param {Response} res - The response object.
 	 */
 	serviceEditDeletePost: async (req, res) => {
 		const errors = await validationResult(req);
 		const data = await matchedData(req);
-		const clientId = data.id;
+		const clientId = req.params.id || data.id;
 
 		if (!errors.isEmpty()) {
-			if (!clientId) {
-				throw new ClientError(errors.array()[0].msg);
-			} else {
-				return dashboardRenderer.manageService(
-					req,
-					res,
-					clientId,
-					{
-						configuration: JSON.stringify(adapterService.getEntry('Client', clientId), null, '  '),
-						...data,
-					},
-					errors.mapped()
-				);
-			}
+			if (!clientId) throw new ClientError(errors.array()[0].msg);
+			const client = oidcClientService.findForAdmin(clientId);
+			if (!client) throw new ClientError(res.__('adapter.client.not_found'));
+			return dashboardRenderer.manageService(
+				req,
+				res,
+				clientId,
+				{ ...client, ...sanitizeServiceFormData(req.body) },
+				errors.mapped()
+			);
 		}
 
-		adapterService.removeEntry('Client', clientId);
-		res.redirect('/services');
+		oidcClientService.remove(clientId);
+		auditService.appendAuditLog(req.account, AuditActionType.SERVICE_DELETED, req);
 		res.redirect(extendUrl(env.BASE_URL, 'services').href);
 	},
 

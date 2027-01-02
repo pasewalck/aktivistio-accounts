@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import app from '../../src/app.js';
 import request from 'supertest';
 import { randomBytes, createHash } from 'node:crypto';
-import adapterService from '../../src/services/adapter.service.js';
+import oidcClientService from '../../src/services/oidc-client.service.js';
 import env from '../../src/helpers/env.js';
 import { requestWithFormData } from '../../src/helpers/requestWithFormData.js';
 import * as cheerio from 'cheerio';
@@ -28,17 +28,6 @@ const TEST_CLIENT = {
 	redirectUri: 'https://wiki.aktivismus.org',
 	state: 'm2wxepb30la',
 };
-
-const createTestClient = (clientId, clientSecret, redirectUrl) => ({
-	client_name: 'Example Name',
-	client_id: clientId,
-	client_uri: redirectUrl,
-	client_secret: clientSecret,
-	grant_types: ['authorization_code'],
-	redirect_uris: [redirectUrl],
-	post_logout_redirect_uris: [redirectUrl],
-	response_types: ['code'],
-});
 
 const createPkce = () => {
 	const verifier = randomBytes(32).toString('base64url');
@@ -83,11 +72,18 @@ describe('Open ID Connect', () => {
 			state: TEST_CLIENT.state,
 		};
 
-		adapterService.setEntry(
-			'Client',
-			client.clientId,
-			createTestClient(client.clientId, client.clientSecret, client.redirectUri)
-		);
+		const created = oidcClientService.create({
+			client_id: client.clientId,
+			client_name: 'Example Name',
+			application_type: 'web',
+			token_endpoint_auth_method: 'client_secret_basic',
+			grant_types: ['authorization_code'],
+			response_types: ['code'],
+			redirect_uris: [client.redirectUri],
+			post_logout_redirect_uris: [client.redirectUri],
+			client_uri: client.redirectUri,
+		});
+		client.clientSecret = created.secret;
 
 		try {
 			const pkce = createPkce();
@@ -147,7 +143,7 @@ describe('Open ID Connect', () => {
 			const logoutRedirectLocation = new URL(res.headers.location);
 			expect(logoutRedirectLocation.origin).toBe(TEST_CLIENT.redirectUri);
 		} finally {
-			adapterService.removeEntry('Client', client.clientId);
+			oidcClientService.remove(client.clientId);
 		}
 	});
 });

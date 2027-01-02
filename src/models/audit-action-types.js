@@ -166,6 +166,38 @@ export class AuditActionType {
 		replaceActionTypes: [],
 	};
 
+	static SERVICE_CREATED = {
+		id: 19,
+		type: 'SERVICE_CREATED',
+		displayName: 'OIDC Service Created',
+		alertLevel: 0,
+		replaceActionTypes: [],
+	};
+
+	static SERVICE_UPDATED = {
+		id: 20,
+		type: 'SERVICE_UPDATED',
+		displayName: 'OIDC Service Updated',
+		alertLevel: 1,
+		replaceActionTypes: [],
+	};
+
+	static SERVICE_DELETED = {
+		id: 21,
+		type: 'SERVICE_DELETED',
+		displayName: 'OIDC Service Deleted',
+		alertLevel: 1,
+		replaceActionTypes: [],
+	};
+
+	static SERVICE_SECRET_ROTATED = {
+		id: 22,
+		type: 'SERVICE_SECRET_ROTATED',
+		displayName: 'OIDC Service Secret Rotated',
+		alertLevel: 1,
+		replaceActionTypes: [],
+	};
+
 	/**
 	 * @description Get all defined action types as an array.
 	 * @returns {Array<Object>} - An array of all action type objects.
@@ -191,6 +223,10 @@ export class AuditActionType {
 			AuditActionType.PASSWORD_CHANGE_FAIL,
 			AuditActionType.RECOVERY_METHOD_UPDATE_FAIL,
 			AuditActionType.RECOVERY_METHOD_UPDATED,
+			AuditActionType.SERVICE_CREATED,
+			AuditActionType.SERVICE_UPDATED,
+			AuditActionType.SERVICE_DELETED,
+			AuditActionType.SERVICE_SECRET_ROTATED,
 		];
 	}
 

@@ -6,44 +6,53 @@ vi.mock('../../../../../../../src/services/account.service.js', () => ({
 	},
 }));
 
-vi.mock('../../../../../../../src/services/adapter.service.js', () => ({
+vi.mock('../../../../../../../src/services/oidc-client.service.js', () => ({
 	default: {
-		getEntry: vi.fn(),
+		exists: vi.fn(),
 	},
 }));
 
 import accountService from '../../../../../../../src/services/account.service.js';
-import adapterService from '../../../../../../../src/services/adapter.service.js';
+import oidcClientService from '../../../../../../../src/services/oidc-client.service.js';
 import validators from '../../../../../../../src/validation/validators/dashboard/system-management/services/manage.service.update.validations.js';
 import { mockReq, runValidators, errorFields } from '../../../../helpers.js';
 
 const mockAccount = { id: 'admin-1' };
-const validConfig = JSON.stringify({ client_id: 'my-client', client_secret: 'secret' });
+const validBody = {
+	adminPassword: 'correct-password',
+	client_id: 'my-client',
+	client_name: 'My Client',
+	application_type: 'web',
+	token_endpoint_auth_method: 'client_secret_basic',
+	grant_types: ['authorization_code'],
+	response_types: ['code'],
+	redirect_uris: 'https://example.com/callback',
+	post_logout_redirect_uris: 'https://example.com/logout',
+	client_uri: 'https://example.com',
+	initiate_login_uri: 'https://example.com/login',
+	logo_uri: 'https://example.com/logo.png',
+	advanced: '{}',
+};
 
 describe('manage.service.update.validations', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		oidcClientService.exists.mockReturnValue(false);
 	});
 
-	it('passes with correct password and valid configuration (no ID conflict)', async () => {
+	it('passes with correct password and valid client fields', async () => {
 		accountService.password.check.mockResolvedValue(true);
-		adapterService.getEntry.mockReturnValue(null); // no conflict
-		const req = mockReq({
-			body: { adminPassword: 'correct-password', configuration: validConfig },
-			params: { id: 'my-client' },
-			account: mockAccount,
-		});
+		const req = mockReq({ body: { ...validBody }, params: {}, account: mockAccount });
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(true);
 	});
 
-	it('passes when existing entry has same id as params.id (updating same client)', async () => {
+	it('passes when updating the same client', async () => {
 		accountService.password.check.mockResolvedValue(true);
-		// Entry exists but it's the same client being updated
-		adapterService.getEntry.mockReturnValue({ client_id: 'my-client' });
+		oidcClientService.exists.mockReturnValue(true);
 		const req = mockReq({
-			body: { adminPassword: 'correct-password', configuration: validConfig },
-			params: { id: 'my-client' }, // same id — no conflict
+			body: { ...validBody },
+			params: { id: 'my-client' },
 			account: mockAccount,
 		});
 		const result = await runValidators(validators, req);
@@ -51,11 +60,9 @@ describe('manage.service.update.validations', () => {
 	});
 
 	it('fails when adminPassword is missing', async () => {
-		const req = mockReq({
-			body: { configuration: validConfig },
-			params: { id: 'my-client' },
-			account: mockAccount,
-		});
+		const body = { ...validBody };
+		delete body.adminPassword;
+		const req = mockReq({ body, params: {}, account: mockAccount });
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(false);
 		expect(errorFields(result)).toContain('adminPassword');
@@ -64,8 +71,8 @@ describe('manage.service.update.validations', () => {
 	it('fails when password is incorrect', async () => {
 		accountService.password.check.mockResolvedValue(false);
 		const req = mockReq({
-			body: { adminPassword: 'wrong', configuration: validConfig },
-			params: { id: 'my-client' },
+			body: { ...validBody, adminPassword: 'wrong' },
+			params: {},
 			account: mockAccount,
 		});
 		const result = await runValidators(validators, req);
@@ -73,58 +80,58 @@ describe('manage.service.update.validations', () => {
 		expect(errorFields(result)).toContain('adminPassword');
 	});
 
-	it('fails when configuration is missing', async () => {
+	it('fails when client_id is missing', async () => {
 		accountService.password.check.mockResolvedValue(true);
-		const req = mockReq({
-			body: { adminPassword: 'correct-password' },
-			params: { id: 'my-client' },
-			account: mockAccount,
-		});
+		const body = { ...validBody };
+		delete body.client_id;
+		const req = mockReq({ body, params: {}, account: mockAccount });
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(false);
-		expect(errorFields(result)).toContain('configuration');
+		expect(errorFields(result)).toContain('client_id');
 	});
 
-	it('fails when configuration is not valid JSON (throws parse error)', async () => {
+	it('fails when client_id conflicts with an existing client', async () => {
 		accountService.password.check.mockResolvedValue(true);
-		const req = mockReq({
-			body: { adminPassword: 'correct-password', configuration: 'not-json' },
-			params: { id: 'my-client' },
-			account: mockAccount,
-		});
+		oidcClientService.exists.mockReturnValue(true);
+		const req = mockReq({ body: { ...validBody }, params: {}, account: mockAccount });
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(false);
-		expect(errorFields(result)).toContain('configuration');
+		expect(errorFields(result)).toContain('client_id');
 	});
 
-	it('fails when configuration JSON is missing client_id', async () => {
+	it('fails when redirect_uris are missing for authorization_code', async () => {
 		accountService.password.check.mockResolvedValue(true);
 		const req = mockReq({
-			body: {
-				adminPassword: 'correct-password',
-				configuration: JSON.stringify({ client_secret: 'secret' }),
-			},
-			params: { id: 'my-client' },
+			body: { ...validBody, redirect_uris: '' },
+			params: {},
 			account: mockAccount,
 		});
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(false);
-		expect(errorFields(result)).toContain('configuration');
+		expect(errorFields(result)).toContain('redirect_uris');
 	});
 
-	it('fails when configuration has a client_id that conflicts with an existing different client', async () => {
+	it('fails when redirect_uris contain an unsafe scheme', async () => {
 		accountService.password.check.mockResolvedValue(true);
-		adapterService.getEntry.mockReturnValue({ client_id: 'other-client' }); // conflict exists
 		const req = mockReq({
-			body: {
-				adminPassword: 'correct-password',
-				configuration: JSON.stringify({ client_id: 'other-client' }),
-			},
-			params: { id: 'my-client' }, // different from other-client
+			body: { ...validBody, redirect_uris: 'javascript:alert(1)' },
+			params: {},
 			account: mockAccount,
 		});
 		const result = await runValidators(validators, req);
 		expect(result.isEmpty()).toBe(false);
-		expect(errorFields(result)).toContain('configuration');
+		expect(errorFields(result)).toContain('redirect_uris');
+	});
+
+	it('fails when advanced JSON conflicts with managed fields', async () => {
+		accountService.password.check.mockResolvedValue(true);
+		const req = mockReq({
+			body: { ...validBody, advanced: JSON.stringify({ client_secret: 'x' }) },
+			params: {},
+			account: mockAccount,
+		});
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+		expect(errorFields(result)).toContain('advanced');
 	});
 });

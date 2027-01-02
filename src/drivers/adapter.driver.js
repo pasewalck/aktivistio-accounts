@@ -1,11 +1,12 @@
 import { doMigrations, initDatabase } from '../helpers/database.js';
 import env from '../helpers/env.js';
 import adapterMigration000 from '../migrations/adapter/adapter.migration.000.js';
+import adapterMigration001 from '../migrations/adapter/adapter.migration.001.js';
 
 // Initialize the database connection for the OIDC storage
 const databaseName = 'oidc';
 const { db } = initDatabase(databaseName, env.DATABASE_ENCRYPTION.KEYS.OIDC);
-doMigrations(db, [adapterMigration000]);
+doMigrations(db, [adapterMigration000, adapterMigration001]);
 
 /**
  * @description Remove an entry from storage by its ID.
@@ -145,6 +146,114 @@ function getEntriesIdsByLookup(model, name, lookup_value) {
 }
 
 /**
+ * @description Retrieve all stored OIDC clients.
+ * @returns {Array<Object>} - Raw client rows.
+ */
+function getClientRows() {
+	return db.prepare('SELECT * FROM clients ORDER BY client_name COLLATE NOCASE, client_id').all();
+}
+
+/**
+ * @description Retrieve a stored OIDC client by ID.
+ * @param {String} clientId - The client ID.
+ * @returns {Object|null} - Raw client row or undefined.
+ */
+function getClientRow(clientId) {
+	return db.prepare('SELECT * FROM clients WHERE client_id = ?').get(clientId);
+}
+
+/**
+ * @description Insert a new OIDC client row.
+ * @param {Object} client - Normalized client row data.
+ */
+function insertClientRow(client) {
+	db.prepare(
+		`
+		INSERT INTO clients (
+			client_id, client_name, client_secret, client_secret_expires_at,
+			application_type, token_endpoint_auth_method, grant_types, response_types,
+			redirect_uris, post_logout_redirect_uris, client_uri, initiate_login_uri,
+			logo_uri, advanced, hidden, created_at, updated_at
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`
+	).run(
+		client.client_id,
+		client.client_name,
+		client.client_secret,
+		client.client_secret_expires_at,
+		client.application_type,
+		client.token_endpoint_auth_method,
+		client.grant_types,
+		client.response_types,
+		client.redirect_uris,
+		client.post_logout_redirect_uris,
+		client.client_uri,
+		client.initiate_login_uri,
+		client.logo_uri,
+		client.advanced,
+		client.hidden,
+		client.created_at,
+		client.updated_at
+	);
+}
+
+/**
+ * @description Update an existing OIDC client row.
+ * @param {String} clientId - The existing client ID.
+ * @param {Object} client - Normalized client row data.
+ */
+function updateClientRow(clientId, client) {
+	db.prepare(
+		`
+		UPDATE clients SET
+			client_name = ?, client_secret = ?, client_secret_expires_at = ?,
+			application_type = ?, token_endpoint_auth_method = ?, grant_types = ?,
+			response_types = ?, redirect_uris = ?, post_logout_redirect_uris = ?,
+			client_uri = ?, initiate_login_uri = ?, logo_uri = ?,
+			advanced = ?, hidden = ?, updated_at = ?
+		WHERE client_id = ?
+	`
+	).run(
+		client.client_name,
+		client.client_secret,
+		client.client_secret_expires_at,
+		client.application_type,
+		client.token_endpoint_auth_method,
+		client.grant_types,
+		client.response_types,
+		client.redirect_uris,
+		client.post_logout_redirect_uris,
+		client.client_uri,
+		client.initiate_login_uri,
+		client.logo_uri,
+		client.advanced,
+		client.hidden,
+		client.updated_at,
+		clientId
+	);
+}
+
+/**
+ * @description Update the secret for an OIDC client.
+ * @param {String} clientId - The client ID.
+ * @param {String|null} secret - The new secret.
+ * @param {Number|null} expiresAt - Optional expiry timestamp.
+ */
+function updateClientSecretRow(clientId, secret, expiresAt = null) {
+	db.prepare(
+		'UPDATE clients SET client_secret = ?, client_secret_expires_at = ?, updated_at = ? WHERE client_id = ?'
+	).run(secret, expiresAt, Math.floor(Date.now() / 1000), clientId);
+}
+
+/**
+ * @description Delete an OIDC client by ID.
+ * @param {String} clientId - The client ID.
+ */
+function deleteClientRow(clientId) {
+	db.prepare('DELETE FROM clients WHERE client_id = ?').run(clientId);
+}
+
+/**
  * @description Remove expired entries from storage.
  */
 function cleanupExpiredEntries() {
@@ -168,4 +277,10 @@ export default {
 	updateLookupValueForEntry,
 	getEntriesIdsByLookup,
 	getEntriesWithIds,
+	getClientRows,
+	getClientRow,
+	insertClientRow,
+	updateClientRow,
+	updateClientSecretRow,
+	deleteClientRow,
 };

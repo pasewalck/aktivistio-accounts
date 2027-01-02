@@ -8,22 +8,178 @@
             <form class="mt-5 space-y-6" action="<%= urlUtils.extendUrl(baseUrl, currentClientId ? `services/edit/${currentClientId}/save` : `services/add`).href %>" method="post">
                 <input type="hidden" value="<%= csrfToken %>" name="_csrf">
 
-                <div>
-                    <label for="configuration" class="block text-sm font-medium text-gray-700">
-                        <%= __('admin.service.configuration') %>
-                    </label>
-                    <div class="mt-1">
-                        <%- include("../../partials/form/input/input-textarea.ejs",{textarea: {name:"configuration",required:true}}) %>
-                    </div>
+                <div class="max-w-md">
+                    <%- include("../../partials/form/input/input-field.ejs", {
+                        field: {
+                            label: __('admin.service.client_id'),
+                            name: "client_id",
+                            id: "client_id",
+                            type: "text",
+                            required: true,
+                            readonly: Boolean(currentClientId)
+                        }
+                    }) %>
                 </div>
 
                 <div class="max-w-md">
-                    <label for="adminPassword" class="block text-sm font-medium text-gray-700">
-                        <%= __('common.user.admin_password') %>
-                    </label>
-                    <div class="mt-1">
-                        <%- include("../../partials/form/input/input-field.ejs",{field: {name:"adminPassword",type:"password",required:true}}) %>
-                    </div>
+                    <%- include("../../partials/form/input/input-field.ejs", {
+                        field: {
+                            label: __('admin.service.client_name'),
+                            name: "client_name",
+                            id: "client_name",
+                            type: "text",
+                            required: true
+                        }
+                    }) %>
+                </div>
+
+                <div class="max-w-md">
+                    <%- include("../../partials/form/input/input-select.ejs", {
+                        select: {
+                            label: __('admin.service.application_type'),
+                            name: "application_type",
+                            id: "application_type",
+                            value: formData.application_type,
+                            options: [
+                                { value: "web", displayName: __('admin.service.application_type_web') },
+                                { value: "native", displayName: __('admin.service.application_type_native') }
+                            ]
+                        }
+                    }) %>
+                </div>
+
+                <div class="max-w-md">
+                    <%- include("../../partials/form/input/input-select.ejs", {
+                        select: {
+                            label: __('admin.service.token_endpoint_auth_method'),
+                            name: "token_endpoint_auth_method",
+                            id: "token_endpoint_auth_method",
+                            value: formData.token_endpoint_auth_method,
+                            options: [
+                                { value: "client_secret_basic", displayName: __('admin.service.auth_method_client_secret_basic') },
+                                { value: "client_secret_post", displayName: __('admin.service.auth_method_client_secret_post') },
+                                { value: "client_secret_jwt", displayName: __('admin.service.auth_method_client_secret_jwt') },
+                                { value: "private_key_jwt", displayName: __('admin.service.auth_method_private_key_jwt') },
+                                { value: "none", displayName: __('admin.service.auth_method_none') }
+                            ]
+                        }
+                    }) %>
+                </div>
+
+                <div class="max-w-2xl">
+                    <%- include("../../partials/form/input/input-field.ejs", {
+                        field: {
+                            label: __('admin.service.redirect_uris'),
+                            name: "redirect_uris",
+                            id: "redirect_uris",
+                            type: "text"
+                        }
+                    }) %>
+                    <p class="mt-1 text-xs text-gray-500"><%= __('admin.service.redirect_uris_hint') %></p>
+                </div>
+
+                <div class="max-w-2xl">
+                    <%- include("../../partials/form/input/input-field.ejs", {
+                        field: {
+                            label: __('admin.service.post_logout_redirect_uris'),
+                            name: "post_logout_redirect_uris",
+                            id: "post_logout_redirect_uris",
+                            type: "text"
+                        }
+                    }) %>
+                    <p class="mt-1 text-xs text-gray-500"><%= __('admin.service.array_hint') %></p>
+                </div>
+
+                <div class="max-w-2xl">
+                    <%- include("../../partials/form/input/input-field.ejs", {
+                        field: {
+                            label: __('admin.service.grant_types'),
+                            name: "grant_types",
+                            id: "grant_types",
+                            type: "text"
+                        }
+                    }) %>
+                    <p class="mt-1 text-xs text-gray-500"><%= __('admin.service.array_hint') %></p>
+                </div>
+
+                <div class="max-w-2xl">
+                    <%- include("../../partials/form/input/input-field.ejs", {
+                        field: {
+                            label: __('admin.service.response_types'),
+                            name: "response_types",
+                            id: "response_types",
+                            type: "text"
+                        }
+                    }) %>
+                    <p class="mt-1 text-xs text-gray-500"><%= __('admin.service.array_hint') %></p>
+                </div>
+
+                <div class="max-w-md">
+                    <%- include("../../partials/form/input/input-field.ejs", {
+                        field: {
+                            label: __('admin.service.client_uri'),
+                            name: "client_uri",
+                            id: "client_uri",
+                            type: "url"
+                        }
+                    }) %>
+                </div>
+
+                <div class="max-w-md">
+                    <%- include("../../partials/form/input/input-field.ejs", {
+                        field: {
+                            label: __('admin.service.initiate_login_uri'),
+                            name: "initiate_login_uri",
+                            id: "initiate_login_uri",
+                            type: "url"
+                        }
+                    }) %>
+                </div>
+
+                <div class="max-w-md">
+                    <%- include("../../partials/form/input/input-field.ejs", {
+                        field: {
+                            label: __('admin.service.logo_uri'),
+                            name: "logo_uri",
+                            id: "logo_uri",
+                            type: "url"
+                        }
+                    }) %>
+                </div>
+
+                <div class="max-w-md">
+                    <%- include("../../partials/form/input/input-checkbox.ejs", {
+                        checkbox: {
+                            label: __('admin.service.hidden'),
+                            name: "hidden",
+                            id: "hidden",
+                            msg: __('admin.service.hidden_hint')
+                        }
+                    }) %>
+                </div>
+
+                <div class="max-w-2xl">
+                    <%- include("../../partials/form/input/input-textarea.ejs", {
+                        textarea: {
+                            label: __('admin.service.advanced'),
+                            name: "advanced",
+                            id: "advanced"
+                        }
+                    }) %>
+                    <p class="mt-1 text-xs text-gray-500"><%= __('admin.service.advanced_hint') %></p>
+                </div>
+
+                <div class="max-w-md">
+                    <%- include("../../partials/form/input/input-field.ejs", {
+                        field: {
+                            label: __('common.user.admin_password'),
+                            name: "adminPassword",
+                            id: "adminPassword",
+                            type: "password",
+                            required: true,
+                            blockValue: true
+                        }
+                    }) %>
                 </div>
 
                 <div>
@@ -36,6 +192,38 @@
     </div>
 
     <% if (currentClientId) { %>
+        <div class="bg-white shadow sm:rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">
+                    <%= __('admin.service.secret.rotate_title') %>
+                </h3>
+                <p class="mt-2 text-sm text-gray-600">
+                    <%= formData.hasSecret ? __('admin.service.secret.configured') : __('admin.service.secret.not_configured') %>
+                </p>
+
+                <% if (formData.hasSecret) { %>
+                    <form class="mt-5 space-y-6 max-w-md" action="<%= urlUtils.extendUrl(baseUrl, `services/edit/${currentClientId}/rotate-secret`).href %>" method="post">
+                        <input type="hidden" value="<%= csrfToken %>" name="_csrf">
+
+                        <%- include("../../partials/form/input/input-field.ejs", {
+                            field: {
+                                label: __('common.user.admin_password'),
+                                name: "adminPassword",
+                                id: "rotateAdminPassword",
+                                type: "password",
+                                required: true,
+                                blockValue: true
+                            }
+                        }) %>
+
+                        <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-yellow-600 hover:bg-yellow-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
+                            <%= __('admin.service.secret.rotate_button') %>
+                        </button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+
         <div class="bg-white shadow sm:rounded-lg border-l-4 border-red-500">
             <div class="px-4 py-5 sm:p-6">
                 <h3 class="text-lg leading-6 font-medium text-red-900">
@@ -43,7 +231,7 @@
                 </h3>
 
                 <form class="mt-5 space-y-6 max-w-md" action="<%= urlUtils.extendUrl(baseUrl, `services/edit/${currentClientId}/delete`).href %>" method="post">
-                     <input type="hidden" value="<%= csrfToken %>" name="_csrf">
+                    <input type="hidden" value="<%= csrfToken %>" name="_csrf">
 
                     <%- include("../../partials/form/input/input-field.ejs", {
                         field: {
@@ -51,7 +239,8 @@
                             name: "deletePermAdminPassword",
                             id: "deletePermAdminPassword",
                             type: "password",
-                            required: true
+                            required: true,
+                            blockValue: true
                         }
                     }) %>
 

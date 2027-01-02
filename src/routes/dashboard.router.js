@@ -21,6 +21,7 @@ import manageAccountDeleteValidations from '../validation/validators/dashboard/s
 import manageServiceGetValidators from '../validation/validators/dashboard/system-management/services/manage.service.get.validators.js';
 import manageServiceUpdateValidations from '../validation/validators/dashboard/system-management/services/manage.service.update.validations.js';
 import manageServiceDeleteValidations from '../validation/validators/dashboard/system-management/services/manage.service.delete.validations.js';
+import manageServiceRotateSecretValidations from '../validation/validators/dashboard/system-management/services/manage.service.rotate-secret.validations.js';
 import ownAccountAuditLogValidations from '../validation/validators/dashboard/own-account/own-account.audit-log.validations.js';
 import createAccountValidations from '../validation/validators/dashboard/system-management/accounts/create.account.validations.js';
 import sendEmailAccountValidations from '../validation/validators/dashboard/system-management/accounts/send-email.account.validations.js';
@@ -162,6 +163,14 @@ export default (app) => {
 		manageServiceUpdateValidations,
 		manageServiceGetValidators,
 		dashboardController.serviceEditSavePost
+	);
+	app.post(
+		'/services/edit/:id/rotate-secret',
+		middlewares,
+		generateCheckUserPermission(Permission.MANAGE_SERVICES),
+		manageServiceGetValidators,
+		manageServiceRotateSecretValidations,
+		dashboardController.serviceRotateSecretPost
 	);
 	app.post(
 		'/services/edit/:id/delete',

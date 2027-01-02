@@ -1,4 +1,5 @@
 import adapterService from '../services/adapter.service.js';
+import oidcClientService from '../services/oidc-client.service.js';
 
 /**
  * @description Set of grantable types for token management.
@@ -42,6 +43,10 @@ class Adapter {
 	 * @returns {Promise<void>} - A promise that resolves when the entry is deleted.
 	 */
 	async destroy(id) {
+		if (this.model === 'Client') {
+			oidcClientService.remove(id);
+			return;
+		}
 		adapterService.removeEntry(this.model, id);
 	}
 
@@ -65,6 +70,9 @@ class Adapter {
 	 * @returns {Promise<object|null>} - The found entry as a JSON object, or null if not found.
 	 */
 	async find(id) {
+		if (this.model === 'Client') {
+			return oidcClientService.findMetadata(id) || adapterService.getEntry(this.model, id);
+		}
 		return adapterService.getEntry(this.model, id);
 	}
 
@@ -96,6 +104,11 @@ class Adapter {
 	async upsert(id, payload, expiresIn) {
 		// Don't store anything if id is undefined or null
 		if (id == null || id == undefined) return;
+
+		if (this.model === 'Client') {
+			oidcClientService.upsertMetadata(id, payload);
+			return;
+		}
 
 		// Store the entry in the adapter service with the specified expiration time
 		await adapterService.setEntry(this.model, id, payload, expiresIn);
