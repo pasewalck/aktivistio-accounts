@@ -44,6 +44,15 @@ describe('manage.service.get.validators', () => {
 		expect(errorFields(result)).toContain('id');
 	});
 
+	it('fails when id contains invalid characters', async () => {
+		oidcClientService.exists.mockReturnValue(true);
+		const req = mockReq({ params: { id: 'bad<script>' } });
+		const result = await runValidators(validators, req);
+		expect(result.isEmpty()).toBe(false);
+		expect(errorFields(result)).toContain('id');
+		expect(oidcClientService.exists).not.toHaveBeenCalled();
+	});
+
 	it('checks existence through the OIDC client service', async () => {
 		oidcClientService.exists.mockReturnValue(true);
 		const req = mockReq({ params: { id: 'my-client' } });

@@ -24,17 +24,33 @@ import { hasPermission, Permission } from '../models/roles.js';
  * @typedef {import("express").Response} Response
  * Represents an HTTP response in Express.
  */
+const SERVICE_FORM_FIELDS = [
+	'client_id',
+	'client_name',
+	'description',
+	'application_type',
+	'token_endpoint_auth_method',
+	'grant_types',
+	'response_types',
+	'redirect_uris',
+	'post_logout_redirect_uris',
+	'client_uri',
+	'initiate_login_uri',
+	'logo_uri',
+	'hidden',
+	'advanced',
+];
+
 /**
  * @description Sanitizes service form data before re-rendering after errors.
  * @param {Object} body - Raw request body.
- * @returns {Object} - Safe form data without passwords or CSRF token.
+ * @returns {Object} - Whitelisted form data without passwords, CSRF token or unknown fields.
  */
 function sanitizeServiceFormData(body = {}) {
-	const safe = { ...body };
-	delete safe.adminPassword;
-	delete safe.deletePermAdminPassword;
-	delete safe.deleteAdminConfirm;
-	delete safe._csrf;
+	const safe = {};
+	for (const field of SERVICE_FORM_FIELDS) {
+		if (body[field] !== undefined) safe[field] = body[field];
+	}
 	return safe;
 }
 
@@ -50,7 +66,7 @@ function clientErrorToFieldErrors(res, error) {
 			Object.entries(error.validationErrors).map(([field, key]) => [field, { msg: res.__(key) }])
 		);
 	}
-	return { client_id: { msg: res.__(error.message) } };
+	return { _form: { msg: res.__(error.message) } };
 }
 
 export default {

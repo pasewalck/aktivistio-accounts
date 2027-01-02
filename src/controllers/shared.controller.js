@@ -163,10 +163,7 @@ export default {
 				},
 			});
 			// Append failed second factor login to audit log
-			auditService.appendAuditLog(
-				accountService.find.withUsername(data.username),
-				AuditActionType.LOGIN_2FA_FAIL
-			);
+			auditService.appendAuditLog(accountService.find.withId(accountId), AuditActionType.LOGIN_2FA_FAIL);
 			// Render two factor login page again
 			sharedRenderer.twoFactorAuth(res, interactionDetails, data.twoFactorLoginToken, errors.mapped());
 		} else {

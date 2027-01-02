@@ -140,9 +140,11 @@ describe('shared.controller', () => {
 				isEmpty: () => false,
 				mapped: () => ({ token: { msg: 'invalid' } }),
 			};
-			const mockedData = { twoFactorLoginToken: 'token', username: 'user' };
+			const mockedData = { twoFactorLoginToken: 'token' };
+			const mockAccount = { id: 'acc1', username: 'user' };
 			vi.mocked(validationResult).mockResolvedValue(mockErrors);
 			vi.mocked(matchedData).mockResolvedValue(mockedData);
+			vi.mocked(accountService.find.withId).mockReturnValue(mockAccount);
 			req.session.twoFactorLogin = { accountId: 'acc1', loginToken: 'token', attempts: 0 };
 
 			await sharedController.loginSecondFactorPost(req, res);
@@ -154,6 +156,8 @@ describe('shared.controller', () => {
 				expect.any(Object)
 			);
 			expect(req.session.twoFactorLogin.attempts).toBe(1);
+			expect(accountService.find.withId).toHaveBeenCalledWith('acc1');
+			expect(auditService.appendAuditLog).toHaveBeenCalledWith(mockAccount, AuditActionType.LOGIN_2FA_FAIL);
 		});
 
 		it('should login if 2FA token is valid', async () => {

@@ -19,6 +19,26 @@ doMigrations(db, [
 	userdataMigration004,
 ]);
 
+const mapAuditLogRow = (log) => ({
+	time: log.time,
+	count: log.count,
+	actionType: AuditActionType.byId(log.actionTypeId),
+	accountId: log.accountId,
+	targetType: log.targetType,
+	targetId: log.targetId,
+	targetName: log.targetName,
+});
+
+const mapSystemAuditLogRow = (log) => ({
+	...mapAuditLogRow(log),
+	sourceUsername: log.sourceUsername,
+});
+
+const SYSTEM_AUDIT_LOG_FILTER = `
+	target_type IN ('service', 'invite', 'keyslot', 'system')
+	OR (target_type = 'account' AND target_id IS NOT NULL AND target_id != account_id)
+`;
+
 export default {
 	databaseName,
 	/**
@@ -293,38 +313,6 @@ export default {
 	},
 
 	/**
-	 * @description Retrieves the oldest audit log entry targeting a specific account.
-	 * @param {String} accountId - The ID of the target account.
-	 * @returns {Object|null} - An object representing an audit log entry or null.
-	 */
-	getFirstEntryFullAuditLog: (accountId) => {
-		const log = db
-			.prepare(
-				`
-            SELECT end_time as time,count,action_type_id as actionTypeId, account_id as accountId,
-                   target_type as targetType,target_id as targetId,target_name as targetName
-            FROM audit_log
-            WHERE target_type = 'account' AND target_id = ?
-            ORDER BY end_time ASC
-            LIMIT 1
-        `
-			)
-			.get(accountId);
-
-		return log
-			? {
-					time: log.time,
-					count: log.count,
-					actionType: AuditActionType.byId(log.actionTypeId),
-					accountId: log.accountId,
-					targetType: log.targetType,
-					targetId: log.targetId,
-					targetName: log.targetName,
-				}
-			: null;
-	},
-
-	/**
 	 * @description Retrieves the full audit log targeting a specific account, filtered by time.
 	 * @param {String} accountId - The ID of the target account.
 	 * @param {Number|null} since - Filter event by time.
@@ -342,18 +330,48 @@ export default {
 			)
 			.all(accountId, since ? since : 0);
 
-		return auditLogs.map((log) => {
-			const actionInfo = AuditActionType.byId(log.actionTypeId);
-			return {
-				time: log.time,
-				count: log.count,
-				actionType: actionInfo,
-				accountId: log.accountId,
-				targetType: log.targetType,
-				targetId: log.targetId,
-				targetName: log.targetName,
-			};
-		});
+		return auditLogs.map(mapAuditLogRow);
+	},
+
+	/**
+	 * @description Retrieves a paginated audit log targeting a specific account.
+	 * @param {String} accountId - The ID of the target account.
+	 * @param {Number} page - The requested page number.
+	 * @param {Number} limit - The maximum number of entries per page.
+	 * @returns {{entries: Array<Object>, totalEntries: Number, page: Number}} - Paginated audit log page.
+	 */
+	getAuditLogPage: (accountId, page = 1, limit = 10) => {
+		const safeLimit = Math.min(Math.max(Number.parseInt(limit, 10) || 10, 1), 1000);
+		const requestedPage = Math.max(Number.parseInt(page, 10) || 1, 1);
+		const totalEntries = db
+			.prepare(
+				`
+            SELECT COUNT(*) as total FROM audit_log
+            WHERE target_type = 'account' AND target_id = ?
+        `
+			)
+			.get(accountId).total;
+		const totalPages = Math.ceil(totalEntries / safeLimit);
+		const currentPage = Math.min(requestedPage, Math.max(totalPages, 1));
+		const offset = (currentPage - 1) * safeLimit;
+		const auditLogs = db
+			.prepare(
+				`
+            SELECT end_time as time,count,action_type_id as actionTypeId, account_id as accountId,
+                   target_type as targetType,target_id as targetId,target_name as targetName
+            FROM audit_log
+            WHERE target_type = 'account' AND target_id = ?
+            ORDER BY end_time DESC, id DESC
+            LIMIT ? OFFSET ?
+        `
+			)
+			.all(accountId, safeLimit, offset);
+
+		return {
+			entries: auditLogs.map(mapAuditLogRow),
+			totalEntries,
+			page: currentPage,
+		};
 	},
 
 	/**
@@ -375,18 +393,7 @@ export default {
 			)
 			.all(accountId, actionType.id, since ? since : 0);
 
-		return auditLogs.map((log) => {
-			const actionInfo = AuditActionType.byId(log.actionTypeId);
-			return {
-				time: log.time,
-				count: log.count,
-				actionType: actionInfo,
-				accountId: log.accountId,
-				targetType: log.targetType,
-				targetId: log.targetId,
-				targetName: log.targetName,
-			};
-		});
+		return auditLogs.map(mapAuditLogRow);
 	},
 
 	/**
@@ -409,43 +416,6 @@ export default {
 	},
 
 	/**
-	 * @description Retrieves the oldest system audit log entry.
-	 * System entries are service, invite, keyslot and legacy system actions plus cross-account actions.
-	 * @returns {Object|null} - An object representing an audit log entry or null.
-	 */
-	getFirstEntryFullSystemAuditLog: () => {
-		const log = db
-			.prepare(
-				`
-            SELECT end_time as time,count,action_type_id as actionTypeId, account_id as accountId,
-                   target_type as targetType,target_id as targetId,target_name as targetName, accounts.username as sourceUsername
-            FROM audit_log
-            LEFT JOIN accounts ON accounts.id = audit_log.account_id
-            WHERE (
-                target_type IN ('service', 'invite', 'keyslot', 'system')
-                OR (target_type = 'account' AND target_id IS NOT NULL AND target_id != account_id)
-            )
-            ORDER BY end_time ASC
-            LIMIT 1
-        `
-			)
-			.get();
-
-		return log
-			? {
-					time: log.time,
-					count: log.count,
-					actionType: AuditActionType.byId(log.actionTypeId),
-					accountId: log.accountId,
-					sourceUsername: log.sourceUsername,
-					targetType: log.targetType,
-					targetId: log.targetId,
-					targetName: log.targetName,
-				}
-			: null;
-	},
-
-	/**
 	 * @description Retrieves the full system audit log since a given time.
 	 * System entries are service, invite, keyslot and legacy system actions plus cross-account actions.
 	 * @param {Number|null} since - Filter event by time.
@@ -459,27 +429,54 @@ export default {
                    target_type as targetType,target_id as targetId,target_name as targetName, accounts.username as sourceUsername
             FROM audit_log
             LEFT JOIN accounts ON accounts.id = audit_log.account_id
-            WHERE (
-                target_type IN ('service', 'invite', 'keyslot', 'system')
-                OR (target_type = 'account' AND target_id IS NOT NULL AND target_id != account_id)
-            ) AND end_time >= ?
+            WHERE (${SYSTEM_AUDIT_LOG_FILTER}) AND end_time >= ?
         `
 			)
 			.all(since ? since : 0);
 
-		return auditLogs.map((log) => {
-			const actionInfo = AuditActionType.byId(log.actionTypeId);
-			return {
-				time: log.time,
-				count: log.count,
-				actionType: actionInfo,
-				accountId: log.accountId,
-				sourceUsername: log.sourceUsername,
-				targetType: log.targetType,
-				targetId: log.targetId,
-				targetName: log.targetName,
-			};
-		});
+		return auditLogs.map(mapSystemAuditLogRow);
+	},
+
+	/**
+	 * @description Retrieves a paginated system audit log.
+	 * System entries are service, invite, keyslot and legacy system actions plus cross-account actions.
+	 * @param {Number} page - The requested page number.
+	 * @param {Number} limit - The maximum number of entries per page.
+	 * @returns {{entries: Array<Object>, totalEntries: Number, page: Number}} - Paginated system audit log page.
+	 */
+	getSystemAuditLogPage: (page = 1, limit = 10) => {
+		const safeLimit = Math.min(Math.max(Number.parseInt(limit, 10) || 10, 1), 1000);
+		const requestedPage = Math.max(Number.parseInt(page, 10) || 1, 1);
+		const totalEntries = db
+			.prepare(
+				`
+            SELECT COUNT(*) as total FROM audit_log
+            WHERE ${SYSTEM_AUDIT_LOG_FILTER}
+        `
+			)
+			.get().total;
+		const totalPages = Math.ceil(totalEntries / safeLimit);
+		const currentPage = Math.min(requestedPage, Math.max(totalPages, 1));
+		const offset = (currentPage - 1) * safeLimit;
+		const auditLogs = db
+			.prepare(
+				`
+            SELECT end_time as time,count,action_type_id as actionTypeId, account_id as accountId,
+                   target_type as targetType,target_id as targetId,target_name as targetName, accounts.username as sourceUsername
+            FROM audit_log
+            LEFT JOIN accounts ON accounts.id = audit_log.account_id
+            WHERE ${SYSTEM_AUDIT_LOG_FILTER}
+            ORDER BY end_time DESC, audit_log.id DESC
+            LIMIT ? OFFSET ?
+        `
+			)
+			.all(safeLimit, offset);
+
+		return {
+			entries: auditLogs.map(mapSystemAuditLogRow),
+			totalEntries,
+			page: currentPage,
+		};
 	},
 
 	/**

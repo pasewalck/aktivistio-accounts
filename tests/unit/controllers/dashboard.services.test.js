@@ -68,7 +68,9 @@ describe('dashboard.controller services', () => {
 				throw error;
 			});
 
-			const req = makeReq({ body: { client_name: 'X', adminPassword: 'pw', _csrf: 't' } });
+			const req = makeReq({
+				body: { client_name: 'X', adminPassword: 'pw', _csrf: 't', unexpectedField: 'drop-me' },
+			});
 			const res = makeRes();
 			await dashboardController.serviceAddPost(req, res);
 
@@ -81,7 +83,7 @@ describe('dashboard.controller services', () => {
 			);
 		});
 
-		it('falls back to a client_id error when create rejects without field errors', async () => {
+		it('falls back to a form-level error when create rejects without field errors', async () => {
 			vi.mocked(validationResult).mockResolvedValue({ isEmpty: () => true });
 			vi.mocked(matchedData).mockResolvedValue({});
 			oidcClientService.create.mockImplementation(() => {
@@ -97,7 +99,7 @@ describe('dashboard.controller services', () => {
 				res,
 				null,
 				{},
-				{ client_id: { msg: 'adapter.client.id_conflict' } }
+				{ _form: { msg: 'adapter.client.id_conflict' } }
 			);
 		});
 	});

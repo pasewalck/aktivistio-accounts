@@ -108,12 +108,14 @@ function getFullAuditLog(account, since) {
 }
 
 /**
- * @description Retrieves the first entry of the full audit log targeting a specific account.
+ * @description Retrieves a paginated audit log targeting a specific account.
  * @param {Account} account - The account object containing account details.
- * @returns {Object|null} - The first audit log entry or null if no entries exist.
+ * @param {Number} page - The requested page number.
+ * @param {Number} limit - The maximum number of entries per page.
+ * @returns {{entries: Array<Object>, totalEntries: Number, page: Number}} - Paginated audit log page.
  */
-function getFirstEntryFullAuditLog(account) {
-	return dataDriver.getFirstEntryFullAuditLog(account.id);
+function getAuditLogPage(account, page, limit) {
+	return dataDriver.getAuditLogPage(account.id, page, limit);
 }
 
 /**
@@ -137,19 +139,21 @@ function getSystemFullAuditLog(since) {
 }
 
 /**
- * @description Retrieves the first entry of the system audit log.
- * @returns {Object|null} - The first system audit log entry or null if no entries exist.
+ * @description Retrieves a paginated system audit log.
+ * @param {Number} page - The requested page number.
+ * @param {Number} limit - The maximum number of entries per page.
+ * @returns {{entries: Array<Object>, totalEntries: Number, page: Number}} - Paginated system audit log page.
  */
-function getFirstEntryFullSystemAuditLog() {
-	return dataDriver.getFirstEntryFullSystemAuditLog();
+function getSystemAuditLogPage(page, limit) {
+	return dataDriver.getSystemAuditLogPage(page, limit);
 }
 
 export default {
 	appendAuditLog,
 	getAuditLog,
 	getFullAuditLog,
+	getAuditLogPage,
 	getAuditLogCount,
-	getFirstEntryFullAuditLog,
 	getSystemFullAuditLog,
-	getFirstEntryFullSystemAuditLog,
+	getSystemAuditLogPage,
 };

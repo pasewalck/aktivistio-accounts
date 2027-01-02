@@ -90,11 +90,11 @@
                                 <span class="sr-only"><%= __('account.audit_log.previous') %></span>
                                 &larr;
                             </a>
-                            <% for(let i = 1; i <= totalPages; i++) { %>
-                                <a href="?page=<%= i %>&limit=<%= limit %>" class="<%= page === i ? 'z-10 bg-indigo-50 border-indigo-500 text-indigo-600' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50' %> relative inline-flex items-center px-4 py-2 border text-sm font-medium">
-                                    <%= i %>
+                            <% pageNumbers.forEach((pageNumber) => { %>
+                                <a href="?page=<%= pageNumber %>&limit=<%= limit %>" class="<%= page === pageNumber ? 'z-10 bg-indigo-50 border-indigo-500 text-indigo-600' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50' %> relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                    <%= pageNumber %>
                                 </a>
-                            <% } %>
+                            <% }) %>
                             <a href="?page=<%= page + 1 %>&limit=<%= limit %>" class="<%= page >= totalPages ? 'pointer-events-none opacity-50' : '' %> relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
                                 <span class="sr-only"><%= __('account.audit_log.next') %></span>
                                 &rarr;

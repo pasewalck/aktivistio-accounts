@@ -20,6 +20,37 @@ import { isValidClientUrl } from '../validation/oidc-client-validation.js';
  * @typedef {import("express").Response} Response
  */
 
+const MAX_AUDIT_LOG_LIMIT = 1000;
+const AUDIT_LOG_PAGE_RADIUS = 2;
+
+/**
+ * @description Normalizes pagination query parameters.
+ * @param {*} page - The requested page number.
+ * @param {*} limit - The requested page size.
+ * @returns {{page: number, limit: number}} - Normalized pagination values.
+ */
+function normalizeAuditPageParams(page, limit) {
+	return {
+		page: Math.max(Number.parseInt(page, 10) || 1, 1),
+		limit: Math.min(Math.max(Number.parseInt(limit, 10) || 10, 1), MAX_AUDIT_LOG_LIMIT),
+	};
+}
+
+/**
+ * @description Builds a bounded window of page numbers around the current page.
+ * @param {number} page - The current page number.
+ * @param {number} totalPages - The total number of pages.
+ * @returns {Array<number>} - Page numbers to render.
+ */
+function buildAuditPageNumbers(page, totalPages) {
+	if (totalPages <= 1) return [];
+	const start = Math.max(1, Math.min(page - AUDIT_LOG_PAGE_RADIUS, totalPages - AUDIT_LOG_PAGE_RADIUS * 2));
+	const end = Math.min(totalPages, start + AUDIT_LOG_PAGE_RADIUS * 2);
+	const pageNumbers = [];
+	for (let pageNumber = start; pageNumber <= end; pageNumber++) pageNumbers.push(pageNumber);
+	return pageNumbers;
+}
+
 export default {
 	/**
 	 * @description Renders the services dashboard page.
@@ -383,26 +414,21 @@ export default {
 	 * @param {number} limit - The maximum number of entries per page.
 	 */
 	auditLog: (req, res, page = 1, limit = 10) => {
-		limit = Math.min(Math.max(Number.parseInt(limit, 10) || 10, 1), 10);
-		page = Math.max(Number.parseInt(page, 10) || 1, 1);
-
-		const auditLog = auditService.getFullAuditLog(req.account, null);
-		auditLog.sort((a, b) => new Date(b.time) - new Date(a.time));
-
-		const totalEntries = auditLog.length;
-		const totalPages = Math.ceil(totalEntries / limit);
-		const offset = (page - 1) * limit;
-		const paginatedAuditLog = auditLog.slice(offset, offset + limit);
+		const normalized = normalizeAuditPageParams(page, limit);
+		const result = auditService.getAuditLogPage(req.account, normalized.page, normalized.limit);
+		const totalEntries = result.totalEntries;
+		const totalPages = Math.ceil(totalEntries / normalized.limit);
 
 		return res.render('pages/dashboard/account/audit-log', {
 			title: res.__('account.audit.title'),
 			auditLogRetentionEnabled: env.AUDIT_LOG.DO_CLEANUP,
 			auditLogRetentionDays: env.AUDIT_LOG.RETENTION_DAYS,
-			auditLog: paginatedAuditLog,
-			page,
-			limit,
+			auditLog: result.entries,
+			page: result.page,
+			limit: normalized.limit,
 			totalPages,
 			totalEntries,
+			pageNumbers: buildAuditPageNumbers(result.page, totalPages),
 		});
 	},
 
@@ -414,16 +440,11 @@ export default {
 	 * @param {number} limit - The maximum number of entries per page.
 	 */
 	systemAuditLog: (req, res, page = 1, limit = 10) => {
-		limit = Math.min(Math.max(Number.parseInt(limit, 10) || 10, 1), 10);
-		page = Math.max(Number.parseInt(page, 10) || 1, 1);
-
-		const entries = auditService.getSystemFullAuditLog(null);
-		entries.sort((a, b) => new Date(b.time) - new Date(a.time));
-
-		const totalEntries = entries.length;
-		const totalPages = Math.ceil(totalEntries / limit);
-		const offset = (page - 1) * limit;
-		const paginatedEntries = entries.slice(offset, offset + limit);
+		const normalized = normalizeAuditPageParams(page, limit);
+		const result = auditService.getSystemAuditLogPage(normalized.page, normalized.limit);
+		const paginatedEntries = result.entries;
+		const totalEntries = result.totalEntries;
+		const totalPages = Math.ceil(totalEntries / normalized.limit);
 
 		const accountTargetIds = new Set(
 			paginatedEntries
@@ -465,10 +486,11 @@ export default {
 			auditLogRetentionEnabled: env.AUDIT_LOG.DO_CLEANUP,
 			auditLogRetentionDays: env.AUDIT_LOG.RETENTION_DAYS,
 			auditLog,
-			page,
-			limit,
+			page: result.page,
+			limit: normalized.limit,
 			totalPages,
 			totalEntries,
+			pageNumbers: buildAuditPageNumbers(result.page, totalPages),
 		});
 	},
 

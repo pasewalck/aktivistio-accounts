@@ -7,8 +7,11 @@ export default [
 		.exists({ checkFalsy: true })
 		.withMessage(localize('adapter.id.required'))
 		.bail()
-		.escape()
 		.isString()
+		.withMessage(localize('adapter.id.invalid'))
+		.bail()
+		.trim()
+		.matches(/^[A-Za-z0-9._:-]{1,64}$/)
 		.withMessage(localize('adapter.id.invalid'))
 		.bail()
 		.custom(async (value, { req }) => {
