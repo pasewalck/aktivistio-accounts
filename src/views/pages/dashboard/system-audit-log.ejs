@@ -47,8 +47,12 @@
                         const targetTypeDisplay = targetTypeTranslations[logEntry.targetType] || __("admin.system_audit.unknown");
                         let bgClass = "bg-white";
                         if (logEntry.actionType.alertLevel == 1) {
-                            bgClass = "bg-yellow-50";
+                            bgClass = "bg-white";
                         } else if (logEntry.actionType.alertLevel == 2) {
+                            bgClass = "bg-yellow-50";
+                        } else if (logEntry.actionType.alertLevel == 3) {
+                            bgClass = "bg-orange-50";
+                        } else if (logEntry.actionType.alertLevel == 4) {
                             bgClass = "bg-red-50";
                         }
                     %>

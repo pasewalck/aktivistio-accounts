@@ -1,5 +1,13 @@
 /**
  * Enum for Audit Action Types.
+ *
+ * Alert levels:
+ * 0 - No data changes (e.g. successful login)
+ * 1 - Low-impact data changes without security implications
+ * 2 - Data changes with security implications
+ * 3 - Deletions
+ * 4 - Failed actions
+ *
  * @readonly
  * @class
  */
@@ -7,7 +15,7 @@ export class AuditActionType {
 	static REGISTER = {
 		id: 0,
 		type: 'REGISTER',
-		alertLevel: 0,
+		alertLevel: 1,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -15,7 +23,7 @@ export class AuditActionType {
 	static LOGIN_FAIL = {
 		id: 2,
 		type: 'LOGIN_FAIL',
-		alertLevel: 1,
+		alertLevel: 4,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -31,7 +39,7 @@ export class AuditActionType {
 	static LOGIN_2FA_FAIL = {
 		id: 3,
 		type: 'LOGIN_2FA_FAIL',
-		alertLevel: 2,
+		alertLevel: 4,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -39,7 +47,7 @@ export class AuditActionType {
 	static PASSWORD_RECOVERY_WITH_EMAIL_STARTED = {
 		id: 4,
 		type: 'PASSWORD_RECOVERY_WITH_EMAIL_STARTED',
-		alertLevel: 1,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -47,7 +55,7 @@ export class AuditActionType {
 	static PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_TOKEN = {
 		id: 5,
 		type: 'PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_TOKEN',
-		alertLevel: 2,
+		alertLevel: 4,
 		targetType: 'account',
 		replaceActionTypes: [AuditActionType.PASSWORD_RECOVERY_WITH_EMAIL_STARTED],
 	};
@@ -55,7 +63,7 @@ export class AuditActionType {
 	static PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_EMAIL = {
 		id: 6,
 		type: 'PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_EMAIL',
-		alertLevel: 2,
+		alertLevel: 4,
 		targetType: 'account',
 		replaceActionTypes: [AuditActionType.PASSWORD_RECOVERY_WITH_EMAIL_STARTED],
 	};
@@ -63,7 +71,7 @@ export class AuditActionType {
 	static PASSWORD_RECOVERY_WITH_EMAIL_COMPLETE = {
 		id: 7,
 		type: 'PASSWORD_RECOVERY_WITH_EMAIL_COMPLETE',
-		alertLevel: 0,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [
 			AuditActionType.PASSWORD_RECOVERY_WITH_EMAIL_STARTED,
@@ -75,7 +83,7 @@ export class AuditActionType {
 	static PASSWORD_RECOVERY_WITH_TOKEN_STARTED = {
 		id: 8,
 		type: 'PASSWORD_RECOVERY_WITH_TOKEN_STARTED',
-		alertLevel: 1,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -83,7 +91,7 @@ export class AuditActionType {
 	static PASSWORD_RECOVERY_GRANTED_BY_ADMIN_STARTED = {
 		id: 9,
 		type: 'PASSWORD_RECOVERY_GRANTED_BY_ADMIN_STARTED',
-		alertLevel: 0,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -91,7 +99,7 @@ export class AuditActionType {
 	static PASSWORD_RECOVERY_WITH_TOKEN_HARD_FAIL = {
 		id: 10,
 		type: 'PASSWORD_RECOVERY_WITH_TOKEN_HARD_FAIL',
-		alertLevel: 1,
+		alertLevel: 4,
 		targetType: 'account',
 		replaceActionTypes: [AuditActionType.PASSWORD_RECOVERY_WITH_TOKEN_STARTED],
 	};
@@ -99,7 +107,7 @@ export class AuditActionType {
 	static PASSWORD_RECOVERY_WITH_TOKEN_COMPLETE = {
 		id: 11,
 		type: 'PASSWORD_RECOVERY_WITH_TOKEN_COMPLETE',
-		alertLevel: 0,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [
 			AuditActionType.PASSWORD_RECOVERY_WITH_TOKEN_STARTED,
@@ -110,7 +118,7 @@ export class AuditActionType {
 	static PASSWORD_RECOVERY_GRANTED_BY_ADMIN_COMPLETE = {
 		id: 12,
 		type: 'PASSWORD_RECOVERY_GRANTED_BY_ADMIN_COMPLETE',
-		alertLevel: 0,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [AuditActionType.PASSWORD_RECOVERY_GRANTED_BY_ADMIN_STARTED],
 	};
@@ -118,7 +126,7 @@ export class AuditActionType {
 	static TWO_FACTOR_AUTH_ENABLED = {
 		id: 13,
 		type: 'TWO_FACTOR_AUTH_ENABLED',
-		alertLevel: 0,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [
 			AuditActionType.PASSWORD_RECOVERY_WITH_TOKEN_HARD_FAIL,
@@ -129,7 +137,7 @@ export class AuditActionType {
 	static TWO_FACTOR_AUTH_DISABLED = {
 		id: 14,
 		type: 'TWO_FACTOR_AUTH_DISABLED',
-		alertLevel: 1,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -137,7 +145,7 @@ export class AuditActionType {
 	static PASSWORD_CHANGED = {
 		id: 15,
 		type: 'PASSWORD_CHANGED',
-		alertLevel: 1,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -145,7 +153,7 @@ export class AuditActionType {
 	static PASSWORD_CHANGE_FAIL = {
 		id: 16,
 		type: 'PASSWORD_CHANGE_FAIL',
-		alertLevel: 2,
+		alertLevel: 4,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -153,7 +161,7 @@ export class AuditActionType {
 	static RECOVERY_METHOD_UPDATE_FAIL = {
 		id: 17,
 		type: 'RECOVERY_METHOD_UPDATE_FAIL',
-		alertLevel: 2,
+		alertLevel: 4,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -161,7 +169,7 @@ export class AuditActionType {
 	static RECOVERY_METHOD_UPDATED = {
 		id: 18,
 		type: 'RECOVERY_METHOD_UPDATED',
-		alertLevel: 0,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -169,7 +177,7 @@ export class AuditActionType {
 	static SERVICE_CREATED = {
 		id: 19,
 		type: 'SERVICE_CREATED',
-		alertLevel: 0,
+		alertLevel: 2,
 		targetType: 'service',
 		replaceActionTypes: [],
 	};
@@ -177,7 +185,7 @@ export class AuditActionType {
 	static SERVICE_UPDATED = {
 		id: 20,
 		type: 'SERVICE_UPDATED',
-		alertLevel: 1,
+		alertLevel: 2,
 		targetType: 'service',
 		replaceActionTypes: [],
 	};
@@ -185,7 +193,7 @@ export class AuditActionType {
 	static SERVICE_DELETED = {
 		id: 21,
 		type: 'SERVICE_DELETED',
-		alertLevel: 1,
+		alertLevel: 3,
 		targetType: 'service',
 		replaceActionTypes: [],
 	};
@@ -193,7 +201,7 @@ export class AuditActionType {
 	static SERVICE_SECRET_ROTATED = {
 		id: 22,
 		type: 'SERVICE_SECRET_ROTATED',
-		alertLevel: 1,
+		alertLevel: 2,
 		targetType: 'service',
 		replaceActionTypes: [],
 	};
@@ -209,7 +217,7 @@ export class AuditActionType {
 	static SYSTEM_INVITE_DELETED = {
 		id: 24,
 		type: 'SYSTEM_INVITE_DELETED',
-		alertLevel: 1,
+		alertLevel: 3,
 		targetType: 'invite',
 		replaceActionTypes: [],
 	};
@@ -225,7 +233,7 @@ export class AuditActionType {
 	static USER_DELETED_BY_ADMIN = {
 		id: 26,
 		type: 'USER_DELETED_BY_ADMIN',
-		alertLevel: 2,
+		alertLevel: 3,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -241,7 +249,7 @@ export class AuditActionType {
 	static USER_ROLE_UPDATED_BY_ADMIN = {
 		id: 28,
 		type: 'USER_ROLE_UPDATED_BY_ADMIN',
-		alertLevel: 1,
+		alertLevel: 2,
 		targetType: 'account',
 		replaceActionTypes: [],
 	};
@@ -249,7 +257,7 @@ export class AuditActionType {
 	static KEYSLOT_ADDED = {
 		id: 29,
 		type: 'KEYSLOT_ADDED',
-		alertLevel: 1,
+		alertLevel: 2,
 		targetType: 'keyslot',
 		replaceActionTypes: [],
 	};
@@ -257,7 +265,7 @@ export class AuditActionType {
 	static KEYSLOT_REMOVED = {
 		id: 30,
 		type: 'KEYSLOT_REMOVED',
-		alertLevel: 2,
+		alertLevel: 3,
 		targetType: 'keyslot',
 		replaceActionTypes: [],
 	};
