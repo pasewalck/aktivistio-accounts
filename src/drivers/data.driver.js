@@ -3,13 +3,14 @@ import env from '../helpers/env.js';
 import userdataMigration000 from '../migrations/userdata/userdata.migration.000.js';
 import userdataMigration001 from '../migrations/userdata/userdata.migration.001.js';
 import userdataMigration002 from '../migrations/userdata/userdata.migration.002.js';
+import userdataMigration003 from '../migrations/userdata/userdata.migration.003.js';
 import { Account } from '../models/accounts.js';
 import { Invite } from '../models/invite.js';
 import { AuditActionType } from '../models/audit-action-types.js';
 
 const databaseName = 'data';
 const { db, isDbInit } = initDatabase(databaseName, env.DATABASE_ENCRYPTION.KEYS.DATA);
-doMigrations(db, [userdataMigration000, userdataMigration001, userdataMigration002]);
+doMigrations(db, [userdataMigration000, userdataMigration001, userdataMigration002, userdataMigration003]);
 
 export default {
 	databaseName,
@@ -476,12 +477,12 @@ export default {
 	},
 
 	/**
-	 * @description Get accounts last login (null if never logged in)
+	 * @description Get accounts last login day (null if never logged in)
 	 * @param {string} id - The ID of the account.
-	 * @returns {number|null} - Integer representing time in seconds or null for no data
+	 * @returns {number|null} - Integer date (YYYYMMDD) or null for no data
 	 */
 	getAccountLastLoginById: (id) => {
-		return db.prepare('SELECT last_login as lastLogin FROM accounts WHERE id = ?').pluck().get(id) | null;
+		return db.prepare('SELECT last_login as lastLogin FROM accounts WHERE id = ?').pluck().get(id) ?? null;
 	},
 
 	/**
@@ -503,11 +504,13 @@ export default {
 	},
 
 	/**
-	 * @description Sets the last login of account to current time.
+	 * @description Sets the last login day of account to the current local date (YYYYMMDD).
 	 * @param {String} id - The ID of the account.
 	 */
 	setAccountLastLogin: (id) => {
-		db.prepare("UPDATE accounts SET last_login = strftime('%s','now') WHERE id = ?").run(id);
+		db.prepare(
+			"UPDATE accounts SET last_login = CAST(strftime('%Y%m%d','now','localtime') AS INTEGER) WHERE id = ?"
+		).run(id);
 	},
 
 	/**
