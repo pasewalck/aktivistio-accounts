@@ -1,0 +1,126 @@
+<div class="max-w-7xl mx-auto space-y-6">
+    <div class="bg-white shadow sm:rounded-lg">
+        <div class="px-4 py-5 sm:px-6 flex justify-between items-center">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
+                <%= __("title.system_audit_log") %>
+            </h3>
+        </div>
+
+        <% if (auditLogRetentionEnabled) { %>
+            <div class="border-t border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-500 sm:px-6">
+                <%= __("account.audit_log.retention_notice", auditLogRetentionDays) %>
+            </div>
+        <% } %>
+
+        <div class="border-t border-gray-200">
+            <% const targetTypeTranslations = {
+                account: __("admin.system_audit.target_type_account"),
+                service: __("admin.system_audit.target_type_service"),
+                invite: __("admin.system_audit.target_type_invite"),
+                keyslot: __("admin.system_audit.target_type_keyslot"),
+                system: __("admin.system_audit.target_type_system"),
+            }; %>
+            <% function formatTimestamp(timestamp) {
+                const logDate = new Date(timestamp);
+                const now = new Date();
+                if (logDate.toDateString() === now.toDateString()) {
+                    const delta = Math.floor((now - logDate) / 1000);
+                    if (delta < 60) return __("time.seconds_ago", delta);
+                    if (delta < 3600) return __("time.minutes_ago", Math.floor(delta / 60));
+                    return __("time.hours_ago", Math.floor(delta / 3600));
+                } else {
+                    return logDate.toLocaleDateString();
+                }
+            } %>
+            <ul class="divide-y divide-gray-200">
+                <% if (auditLog.length === 0) { %>
+                    <li class="px-4 py-8 sm:px-6 text-center text-gray-500 italic">
+                        <%= __("admin.system_audit.empty") %>
+                    </li>
+                <% } %>
+                <% for (let index=0; index < auditLog.length; index++) { %>
+                    <%
+                        const logEntry = auditLog[index];
+                        const targetDisplay = logEntry.targetDeleted
+                            ? __("admin.system_audit.deleted")
+                            : (logEntry.targetName || logEntry.targetId || __("admin.system_audit.unknown"));
+                        const targetTypeDisplay = targetTypeTranslations[logEntry.targetType] || __("admin.system_audit.unknown");
+                        let bgClass = "bg-white";
+                        if (logEntry.actionType.alertLevel == 1) {
+                            bgClass = "bg-white";
+                        } else if (logEntry.actionType.alertLevel == 2) {
+                            bgClass = "bg-yellow-50";
+                        } else if (logEntry.actionType.alertLevel == 3) {
+                            bgClass = "bg-orange-50";
+                        } else if (logEntry.actionType.alertLevel == 4) {
+                            bgClass = "bg-red-50";
+                        }
+                    %>
+                    <li class="px-4 py-4 sm:px-6 <%= bgClass %>">
+                        <div class="flex items-center justify-between">
+                            <div class="flex flex-col space-y-1">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-sm font-medium text-gray-900">
+                                        <%= logEntry.count %>x
+                                    </span>
+                                    <span class="text-sm text-gray-700">
+                                        <%= __(`audit.action_type.${logEntry.actionType.type}`) %>
+                                    </span>
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    <%= __("admin.system_audit.source") %>: <%= logEntry.sourceDeleted ? __("admin.system_audit.deleted") : (logEntry.sourceUsername || logEntry.accountId || __("admin.system_audit.unknown")) %>
+                                    &middot;
+                                    <%= __("admin.system_audit.target") %>: <%= targetTypeDisplay %> (<%= targetDisplay %><% if (logEntry.targetId && logEntry.targetId !== targetDisplay) { %> [<%= logEntry.targetId %>]<% } %>)
+                                </div>
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                <%= formatTimestamp(logEntry.time*1000) %>
+                            </div>
+                        </div>
+                    </li>
+                <% } %>
+            </ul>
+        </div>
+
+        <% if (totalPages > 1) { %>
+            <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+                <div class="flex-1 flex justify-between sm:hidden">
+                    <a href="?page=<%= page - 1 %>&limit=<%= limit %>" class="<%= page <= 1 ? 'pointer-events-none opacity-50' : '' %> relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        <%= __('account.audit_log.previous') %>
+                    </a>
+                    <a href="?page=<%= page + 1 %>&limit=<%= limit %>" class="<%= page >= totalPages ? 'pointer-events-none opacity-50' : '' %> ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        <%= __('account.audit_log.next') %>
+                    </a>
+                </div>
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm text-gray-700">
+                            <%= __('account.audit_log.showing') %>
+                            <span class="font-medium"><%= auditLog.length %></span>
+                            <%= __('account.audit_log.of') %>
+                            <span class="font-medium"><%= totalEntries %></span>
+                            <%= __('account.audit_log.results') %>
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <a href="?page=<%= page - 1 %>&limit=<%= limit %>" class="<%= page <= 1 ? 'pointer-events-none opacity-50' : '' %> relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only"><%= __('account.audit_log.previous') %></span>
+                                &larr;
+                            </a>
+                            <% pageNumbers.forEach((pageNumber) => { %>
+                                <a href="?page=<%= pageNumber %>&limit=<%= limit %>" class="<%= page === pageNumber ? 'z-10 bg-indigo-50 border-indigo-500 text-indigo-600' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50' %> relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                    <%= pageNumber %>
+                                </a>
+                            <% }) %>
+                            <a href="?page=<%= page + 1 %>&limit=<%= limit %>" class="<%= page >= totalPages ? 'pointer-events-none opacity-50' : '' %> relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only"><%= __('account.audit_log.next') %></span>
+                                &rarr;
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+    </div>
+</div>

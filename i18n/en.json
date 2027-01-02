@@ -75,6 +75,18 @@
 		"service_list": {
 			"add": "Add New Service"
 		},
+		"system_audit": {
+			"source": "Source",
+			"target": "Target",
+			"unknown": "Unknown",
+			"deleted": "Deleted",
+			"empty": "No system audit log entries found.",
+			"target_type_account": "User account",
+			"target_type_service": "Service",
+			"target_type_invite": "Invite",
+			"target_type_keyslot": "Encryption key slot",
+			"target_type_system": "System"
+		},
 		"invite": {
 			"title": "Your Invite Codes",
 			"generate": "Generate Invite Code",
@@ -141,6 +153,7 @@
 			"delete_confirm": "Are you sure you want to delete this service?",
 			"client_id": "Client ID",
 			"client_name": "Client Name",
+			"description": "Description",
 			"application_type": "Application Type",
 			"application_type_web": "Web",
 			"application_type_native": "Native",
@@ -308,8 +321,13 @@
 			"recovery_methods": {}
 		},
 		"audit_log": {
-			"entries_since": "Audit log entries since %s weeks.",
-			"view_more": "View more entries."
+			"previous": "Previous",
+			"next": "Next",
+			"showing": "Showing",
+			"of": "of",
+			"results": "results",
+			"empty": "No audit log entries found.",
+			"retention_notice": "Old audit log entries are automatically deleted after %s days."
 		},
 		"id": {
 			"format_invalid": "ID is not in a valid format",
@@ -319,6 +337,42 @@
 			"insufficient": "You do not have sufficient permissions to perform this action."
 		},
 		"create": "Create Account"
+	},
+	"audit": {
+		"action_type": {
+			"REGISTER": "User Registration Completed",
+			"LOGIN_SUCCESS": "User Successfully Logged In",
+			"LOGIN_FAIL": "User Login Attempt Blocked",
+			"LOGIN_2FA_FAIL": "Two-Factor Authentication Failed During Login",
+			"PASSWORD_RECOVERY_WITH_EMAIL_STARTED": "Password Recovery with Email Started",
+			"PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_TOKEN": "Password Recovery Email Token Hard Fail",
+			"PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_EMAIL": "Password Recovery Email Hard Fail",
+			"PASSWORD_RECOVERY_WITH_EMAIL_COMPLETE": "Password Recovery with Email Complete",
+			"PASSWORD_RECOVERY_WITH_TOKEN_STARTED": "Password Recovery with Token Started",
+			"PASSWORD_RECOVERY_GRANTED_BY_ADMIN_STARTED": "Password Recovery granted by an admin started",
+			"PASSWORD_RECOVERY_WITH_TOKEN_HARD_FAIL": "Password Recovery Token Hard Fail",
+			"PASSWORD_RECOVERY_WITH_TOKEN_COMPLETE": "Password Recovery with Token Complete",
+			"PASSWORD_RECOVERY_GRANTED_BY_ADMIN_COMPLETE": "Password Recovery granted by an admin Complete",
+			"TWO_FACTOR_AUTH_ENABLED": "Two-Factor Authentication Enabled",
+			"TWO_FACTOR_AUTH_DISABLED": "Two-Factor Authentication Disabled",
+			"PASSWORD_CHANGED": "User Password Changed",
+			"PASSWORD_CHANGE_FAIL": "Password Change Attempt Blocked",
+			"RECOVERY_METHOD_UPDATE_FAIL": "User Recovery Method Update Blocked",
+			"RECOVERY_METHOD_UPDATED": "User Recovery Method Updated",
+			"SERVICE_CREATED": "OIDC Service Created",
+			"SERVICE_UPDATED": "OIDC Service Updated",
+			"SERVICE_DELETED": "OIDC Service Deleted",
+			"SERVICE_SECRET_ROTATED": "OIDC Service Secret Rotated",
+			"SYSTEM_INVITE_CREATED": "System Invite Created",
+			"SYSTEM_INVITE_DELETED": "System Invite Deleted",
+			"USER_CREATED_BY_ADMIN": "User Created by Admin",
+			"USER_DELETED_BY_ADMIN": "User Deleted by Admin",
+			"ACCOUNT_SETUP_EMAIL_SENT_BY_ADMIN": "Account Setup Email Sent by Admin",
+			"USER_ROLE_UPDATED_BY_ADMIN": "User Role Updated by Admin",
+			"KEYSLOT_ADDED": "Database Encryption Key Slot Added",
+			"KEYSLOT_REMOVED": "Database Encryption Key Slot Removed",
+			"UNKNOWN": "Unknown Action"
+		}
 	},
 	"dashboard": {
 		"welcome": "Welcome to your dashboard, %s!"
@@ -332,6 +386,7 @@
 		"recovery_email_sent": "Recovery Email sent",
 		"recovery": "Password Recovery",
 		"manage_service": "Manage Services",
+		"system_audit_log": "System Audit Log",
 		"invite_codes": "Invite Codes",
 		"authorize": "Authorization Required",
 		"advanced": "Advanced",
@@ -405,6 +460,7 @@
 			"client_id_immutable": "Client ID cannot be changed after creation.",
 			"client_name_required": "Client name is required.",
 			"client_name_invalid": "Client name is invalid.",
+			"description_invalid": "Description is too long.",
 			"application_type_invalid": "Application type is invalid.",
 			"auth_method_invalid": "Token endpoint authentication method is invalid.",
 			"grant_types_invalid": "Grant types are invalid.",
@@ -700,7 +756,8 @@
 			"users": "Users",
 			"invites": "Invites",
 			"services": "Services",
-			"encryption": "Encryption"
+			"encryption": "Encryption",
+			"system_audit_log": "System Audit"
 		},
 		"language": {
 			"info": {

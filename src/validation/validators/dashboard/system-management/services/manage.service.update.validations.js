@@ -6,6 +6,7 @@ import { validateClientInput } from '../../../../../validation/oidc-client-valid
 const CLIENT_FIELDS = [
 	'client_id',
 	'client_name',
+	'description',
 	'application_type',
 	'token_endpoint_auth_method',
 	'grant_types',

@@ -46,7 +46,9 @@ We also considered hashing usernames; however, this does not prove practical, as
 
 ## Audit Log
 
-There is an active audit log system. In order to maintain user privacy we don't log IPs or client fingerprints. Also we purge the logs regularly and allow users to clear them (to be implemented) for their account.
+There is an active audit log system covering account activity and administrative or system actions. In order to maintain user privacy we don't log IPs or client fingerprints. Old entries are purged regularly according to configurable retention settings (`DO_AUDIT_LOG_CLEANUP` and `AUDIT_LOG_RETENTION_DAYS`, defaulting to 365 days). Account deletion preserves existing audit entries so that source and target history remains available for accountability.
+
+Audit entries for services recorded before migration 004 do not contain target identifiers and cannot be retroactively linked to a service, so they appear as unknown in the system audit log. Per-account user-initiated log clearing is not yet implemented.
 
 ## Rate limiting
 

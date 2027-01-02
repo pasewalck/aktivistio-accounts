@@ -76,6 +76,7 @@ export class Permission {
 	static DELETE_USERS = 'DELETE_USERS';
 	static MANAGE_SERVICES = 'MANAGE_SERVICES';
 	static MANAGE_ADVANCED = 'MANAGE_ADVANCED';
+	static VIEW_SYSTEM_AUDIT_LOG = 'VIEW_SYSTEM_AUDIT_LOG';
 
 	static all() {
 		return [
@@ -87,6 +88,7 @@ export class Permission {
 			Permission.DELETE_USERS,
 			Permission.MANAGE_SERVICES,
 			Permission.MANAGE_ADVANCED,
+			Permission.VIEW_SYSTEM_AUDIT_LOG,
 		];
 	}
 }
@@ -105,6 +107,7 @@ export const rolePermissions = {
 		Permission.DELETE_USERS,
 		Permission.RECOVER_USERS,
 		Permission.MANAGE_ADVANCED,
+		Permission.VIEW_SYSTEM_AUDIT_LOG,
 	],
 	[Role.SUPER_ADMIN]: [],
 };

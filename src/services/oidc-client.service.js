@@ -40,6 +40,7 @@ const rowToMetadata = (row) => {
 	if (row.post_logout_redirect_uris) {
 		metadata.post_logout_redirect_uris = parseJsonColumn(row.post_logout_redirect_uris, []);
 	}
+	if (row.description) metadata.description = row.description;
 	if (row.client_uri) metadata.client_uri = row.client_uri;
 	if (row.initiate_login_uri) metadata.initiate_login_uri = row.initiate_login_uri;
 	if (row.logo_uri) metadata.logo_uri = row.logo_uri;
@@ -63,6 +64,7 @@ const rowToFormData = (row) => {
 const dataToRow = (data, secret, expiresAt, now) => ({
 	client_id: data.client_id,
 	client_name: data.client_name,
+	description: data.description,
 	client_secret: secret,
 	client_secret_expires_at: expiresAt,
 	application_type: data.application_type,
@@ -188,6 +190,7 @@ function upsertMetadata(clientId, payload) {
 	const row = {
 		client_id: clientId,
 		client_name: typeof payload?.client_name === 'string' ? payload.client_name : payload?.client_id || clientId,
+		description: typeof payload?.description === 'string' ? payload.description : null,
 		client_secret: secret,
 		client_secret_expires_at: Number.isSafeInteger(payload?.client_secret_expires_at)
 			? payload.client_secret_expires_at

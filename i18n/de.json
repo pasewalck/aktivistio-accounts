@@ -75,6 +75,18 @@
 		"service_list": {
 			"add": "Neuen Dienst hinzufügen"
 		},
+		"system_audit": {
+			"source": "Quelle",
+			"target": "Ziel",
+			"unknown": "Unbekannt",
+			"deleted": "Gelöscht",
+			"empty": "Keine System-Audit-Log-Einträge gefunden.",
+			"target_type_account": "Benutzerkonto",
+			"target_type_service": "Dienst",
+			"target_type_invite": "Einladung",
+			"target_type_keyslot": "Verschlüsselungs-Schlüsselslot",
+			"target_type_system": "System"
+		},
 		"invite": {
 			"title": "Deine Einladungscodes",
 			"generate": "Einladungscodes generieren",
@@ -141,6 +153,7 @@
 			"delete_confirm": "Bist du sicher, dass du diesen Dienst löschen möchtest?",
 			"client_id": "Client-ID",
 			"client_name": "Client-Name",
+			"description": "Beschreibung",
 			"application_type": "Anwendungstyp",
 			"application_type_web": "Web",
 			"application_type_native": "Native",
@@ -308,8 +321,13 @@
 			"recovery_methods": {}
 		},
 		"audit_log": {
-			"entries_since": "Audit-Protokolleinträge seit %s Wochen.",
-			"view_more": "Weitere Einträge anzeigen."
+			"previous": "Zurück",
+			"next": "Weiter",
+			"showing": "Anzeigen von",
+			"of": "von",
+			"results": "Ergebnissen",
+			"empty": "Keine Audit-Protokolleinträge gefunden.",
+			"retention_notice": "Alte Audit-Protokolleinträge werden nach %s Tagen automatisch gelöscht."
 		},
 		"id": {
 			"format_invalid": "ID hat kein gültiges Format.",
@@ -319,6 +337,42 @@
 			"insufficient": "Du hast nicht genügend Berechtigungen, um diese Aktion auszuführen."
 		},
 		"create": "Konto erstellen"
+	},
+	"audit": {
+		"action_type": {
+			"REGISTER": "Benutzerregistrierung abgeschlossen",
+			"LOGIN_SUCCESS": "Benutzer erfolgreich angemeldet",
+			"LOGIN_FAIL": "Anmeldeversuch des Benutzers blockiert",
+			"LOGIN_2FA_FAIL": "Zwei-Faktor-Authentifizierung bei der Anmeldung fehlgeschlagen",
+			"PASSWORD_RECOVERY_WITH_EMAIL_STARTED": "Passwortwiederherstellung per E-Mail gestartet",
+			"PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_TOKEN": "Schwerer Fehler beim Token der Passwortwiederherstellung per E-Mail",
+			"PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_EMAIL": "Schwerer Fehler bei der Passwortwiederherstellung per E-Mail",
+			"PASSWORD_RECOVERY_WITH_EMAIL_COMPLETE": "Passwortwiederherstellung per E-Mail abgeschlossen",
+			"PASSWORD_RECOVERY_WITH_TOKEN_STARTED": "Passwortwiederherstellung per Token gestartet",
+			"PASSWORD_RECOVERY_GRANTED_BY_ADMIN_STARTED": "Vom Administrator gewährte Passwortwiederherstellung gestartet",
+			"PASSWORD_RECOVERY_WITH_TOKEN_HARD_FAIL": "Schwerer Fehler beim Passwortwiederherstellungs-Token",
+			"PASSWORD_RECOVERY_WITH_TOKEN_COMPLETE": "Passwortwiederherstellung per Token abgeschlossen",
+			"PASSWORD_RECOVERY_GRANTED_BY_ADMIN_COMPLETE": "Vom Administrator gewährte Passwortwiederherstellung abgeschlossen",
+			"TWO_FACTOR_AUTH_ENABLED": "Zwei-Faktor-Authentifizierung aktiviert",
+			"TWO_FACTOR_AUTH_DISABLED": "Zwei-Faktor-Authentifizierung deaktiviert",
+			"PASSWORD_CHANGED": "Benutzerpasswort geändert",
+			"PASSWORD_CHANGE_FAIL": "Passwortänderungsversuch blockiert",
+			"RECOVERY_METHOD_UPDATE_FAIL": "Aktualisierung der Wiederherstellungsmethode des Benutzers blockiert",
+			"RECOVERY_METHOD_UPDATED": "Wiederherstellungsmethode des Benutzers aktualisiert",
+			"SERVICE_CREATED": "OIDC-Dienst erstellt",
+			"SERVICE_UPDATED": "OIDC-Dienst aktualisiert",
+			"SERVICE_DELETED": "OIDC-Dienst gelöscht",
+			"SERVICE_SECRET_ROTATED": "OIDC-Dienst-Geheimnis rotiert",
+			"SYSTEM_INVITE_CREATED": "System-Einladung erstellt",
+			"SYSTEM_INVITE_DELETED": "System-Einladung gelöscht",
+			"USER_CREATED_BY_ADMIN": "Benutzer vom Administrator erstellt",
+			"USER_DELETED_BY_ADMIN": "Benutzer vom Administrator gelöscht",
+			"ACCOUNT_SETUP_EMAIL_SENT_BY_ADMIN": "Kontoeinrichtungs-E-Mail vom Administrator gesendet",
+			"USER_ROLE_UPDATED_BY_ADMIN": "Benutzerrolle vom Administrator aktualisiert",
+			"KEYSLOT_ADDED": "Verschlüsselungs-Schlüsselslot der Datenbank hinzugefügt",
+			"KEYSLOT_REMOVED": "Verschlüsselungs-Schlüsselslot der Datenbank entfernt",
+			"UNKNOWN": "Unbekannte Aktion"
+		}
 	},
 	"dashboard": {
 		"welcome": "Willkommen %s!"
@@ -332,6 +386,7 @@
 		"recovery_email_sent": "Wiederherstellungs-E-Mail gesendet",
 		"recovery": "Passwortwiederherstellung",
 		"manage_service": "Dienst verwalten",
+		"system_audit_log": "System-Audit-Log",
 		"invite_codes": "Einladungscodes",
 		"authorize": "Autorisierung erforderlich",
 		"advanced-encryption": "Verschlüsselung"
@@ -404,6 +459,7 @@
 			"client_id_immutable": "Die Client-ID kann nach der Erstellung nicht geändert werden.",
 			"client_name_required": "Client-Name ist erforderlich.",
 			"client_name_invalid": "Client-Name ist ungültig.",
+			"description_invalid": "Die Beschreibung ist zu lang.",
 			"application_type_invalid": "Anwendungstyp ist ungültig.",
 			"auth_method_invalid": "Authentifizierungsmethode am Token-Endpunkt ist ungültig.",
 			"grant_types_invalid": "Grant-Typen sind ungültig.",
@@ -698,7 +754,8 @@
 			"users": "Benutzer*innen",
 			"invites": "Einladungen",
 			"services": "Dienste",
-			"encryption": "Verschlüsselung"
+			"encryption": "Verschlüsselung",
+			"system_audit_log": "System-Audit"
 		},
 		"language": {
 			"info": {

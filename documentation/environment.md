@@ -97,6 +97,18 @@ Backups are written to `./backups/<name>-backup-<timestamp>.db`. A backup is ski
 
 Set `DO_DATABASE_BACKUPS=false` to disable scheduled backups.
 
+## Audit log retention
+
+| Variable                   | Config key                 | Default | Description                                                                                                                           |
+| -------------------------- | -------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `DO_AUDIT_LOG_CLEANUP`     | `AUDIT_LOG.DO_CLEANUP`     | `true`  | Enables hourly cleanup of audit log entries older than `AUDIT_LOG_RETENTION_DAYS`. Set to `false` to keep audit entries indefinitely. |
+| `AUDIT_LOG_RETENTION_DAYS` | `AUDIT_LOG.RETENTION_DAYS` | `365`   | Age in days after which audit log entries are deleted when cleanup is enabled. Must be a positive integer.                            |
+
+```dotenv
+DO_AUDIT_LOG_CLEANUP=true
+AUDIT_LOG_RETENTION_DAYS=365
+```
+
 ## Mail
 
 Mail is sent through Nodemailer. The transport is created at startup, but a missing configuration usually surfaces when the first email is sent (for example invites or account recovery).
@@ -182,6 +194,10 @@ USE_DATABASE_ENCRYPTION=false
 DO_DATABASE_BACKUPS=true
 DATABASE_BACKUP_CRON=0 0 * * *
 DATABASE_BACKUP_RETENTION_DAYS=4
+
+# Audit log retention
+DO_AUDIT_LOG_CLEANUP=true
+AUDIT_LOG_RETENTION_DAYS=365
 
 # Mail
 MAIL_HOST=mail.example.org

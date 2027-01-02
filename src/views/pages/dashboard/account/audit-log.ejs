@@ -4,15 +4,13 @@
             <h3 class="text-lg leading-6 font-medium text-gray-900">
                 <%= __("account.audit.title") %>
             </h3>
-            <% if (moreEntries) { %>
-                <div class="text-sm">
-                     <span class="text-gray-500"><%= __("account.audit_log.entries_since", weeksBack) %></span>
-                     <a href="<%= urlUtils.extendUrl(baseUrl, 'account/audit-log?weeks='+(weeksBack+1)).href %>" class="font-medium text-indigo-600 hover:text-indigo-500">
-                        <%= __("account.audit_log.view_more") %>
-                     </a>
-                </div>
-            <% } %>
         </div>
+
+        <% if (auditLogRetentionEnabled) { %>
+            <div class="border-t border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-500 sm:px-6">
+                <%= __("account.audit_log.retention_notice", auditLogRetentionDays) %>
+            </div>
+        <% } %>
 
         <div class="border-t border-gray-200">
             <% function formatTimestamp(timestamp) {
@@ -28,6 +26,11 @@
                 }
             } %>
             <ul class="divide-y divide-gray-200">
+                <% if (auditLog.length === 0) { %>
+                    <li class="px-4 py-8 sm:px-6 text-center text-gray-500 italic">
+                        <%= __("account.audit_log.empty") %>
+                    </li>
+                <% } %>
                 <% for (let index=0; index < auditLog.length; index++) { %>
                     <%
                         const logEntry = auditLog[index];
@@ -35,7 +38,11 @@
                         if (logEntry.actionType.alertLevel == 1) {
                             bgClass = "bg-yellow-50";
                         } else if (logEntry.actionType.alertLevel == 2) {
+                            bgClass = "bg-orange-50";
+                        } else if (logEntry.actionType.alertLevel == 3) {
                             bgClass = "bg-red-50";
+                        } else if (logEntry.actionType.alertLevel == 4) {
+                            bgClass = "bg-red-100";
                         }
                     %>
                     <li class="px-4 py-4 sm:px-6 <%= bgClass %>">
@@ -45,7 +52,7 @@
                                     <%= logEntry.count %>x
                                 </span>
                                 <span class="text-sm text-gray-700">
-                                    <%= logEntry.actionType.displayName %>
+                                    <%= __(`audit.action_type.${logEntry.actionType.type}`) %>
                                 </span>
                             </div>
                             <div class="text-sm text-gray-500">
@@ -56,5 +63,46 @@
                 <% } %>
             </ul>
         </div>
+
+        <% if (totalPages > 1) { %>
+            <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+                <div class="flex-1 flex justify-between sm:hidden">
+                    <a href="?page=<%= page - 1 %>&limit=<%= limit %>" class="<%= page <= 1 ? 'pointer-events-none opacity-50' : '' %> relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        <%= __('account.audit_log.previous') %>
+                    </a>
+                    <a href="?page=<%= page + 1 %>&limit=<%= limit %>" class="<%= page >= totalPages ? 'pointer-events-none opacity-50' : '' %> ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        <%= __('account.audit_log.next') %>
+                    </a>
+                </div>
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm text-gray-700">
+                            <%= __('account.audit_log.showing') %>
+                            <span class="font-medium"><%= auditLog.length %></span>
+                            <%= __('account.audit_log.of') %>
+                            <span class="font-medium"><%= totalEntries %></span>
+                            <%= __('account.audit_log.results') %>
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <a href="?page=<%= page - 1 %>&limit=<%= limit %>" class="<%= page <= 1 ? 'pointer-events-none opacity-50' : '' %> relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only"><%= __('account.audit_log.previous') %></span>
+                                &larr;
+                            </a>
+                            <% pageNumbers.forEach((pageNumber) => { %>
+                                <a href="?page=<%= pageNumber %>&limit=<%= limit %>" class="<%= page === pageNumber ? 'z-10 bg-indigo-50 border-indigo-500 text-indigo-600' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50' %> relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                    <%= pageNumber %>
+                                </a>
+                            <% }) %>
+                            <a href="?page=<%= page + 1 %>&limit=<%= limit %>" class="<%= page >= totalPages ? 'pointer-events-none opacity-50' : '' %> relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only"><%= __('account.audit_log.next') %></span>
+                                &rarr;
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        <% } %>
     </div>
 </div>

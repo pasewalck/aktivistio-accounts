@@ -45,6 +45,17 @@ describe('validateClientInput', () => {
 		expect(data.advanced).toEqual({});
 	});
 
+	it('splits URI lists on commas like other list fields', () => {
+		const { errors, data } = validateClientInput({
+			...validInput,
+			redirect_uris: 'https://example.com/cb, https://example.com/cb2',
+			grant_types: 'authorization_code, refresh_token',
+		});
+		expect(errors).toEqual({});
+		expect(data.redirect_uris).toEqual(['https://example.com/cb', 'https://example.com/cb2']);
+		expect(data.grant_types).toEqual(['authorization_code', 'refresh_token']);
+	});
+
 	it('applies defaults for optional fields', () => {
 		const { errors, data } = validateClientInput({
 			client_id: 'c1',

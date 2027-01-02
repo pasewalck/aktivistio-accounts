@@ -14,7 +14,7 @@ export default [
 		.withMessage(localize('validation.invite.code.format_invalid'))
 		.bail()
 		.custom((value, { req }) => {
-			const invite = invitesService.getByCode(value);
+			const invite = invitesService.getByCode(value, { includeConsumed: true });
 			if (!invite) return false;
 			if (invite.isSystemInvite()) {
 				return hasPermission(req.account.role, Permission.MANAGE_SYSTEM_INVITES);

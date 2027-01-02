@@ -20,6 +20,37 @@ import { isValidClientUrl } from '../validation/oidc-client-validation.js';
  * @typedef {import("express").Response} Response
  */
 
+const MAX_AUDIT_LOG_LIMIT = 1000;
+const AUDIT_LOG_PAGE_RADIUS = 2;
+
+/**
+ * @description Normalizes pagination query parameters.
+ * @param {*} page - The requested page number.
+ * @param {*} limit - The requested page size.
+ * @returns {{page: number, limit: number}} - Normalized pagination values.
+ */
+function normalizeAuditPageParams(page, limit) {
+	return {
+		page: Math.max(Number.parseInt(page, 10) || 1, 1),
+		limit: Math.min(Math.max(Number.parseInt(limit, 10) || 10, 1), MAX_AUDIT_LOG_LIMIT),
+	};
+}
+
+/**
+ * @description Builds a bounded window of page numbers around the current page.
+ * @param {number} page - The current page number.
+ * @param {number} totalPages - The total number of pages.
+ * @returns {Array<number>} - Page numbers to render.
+ */
+function buildAuditPageNumbers(page, totalPages) {
+	if (totalPages <= 1) return [];
+	const start = Math.max(1, Math.min(page - AUDIT_LOG_PAGE_RADIUS, totalPages - AUDIT_LOG_PAGE_RADIUS * 2));
+	const end = Math.min(totalPages, start + AUDIT_LOG_PAGE_RADIUS * 2);
+	const pageNumbers = [];
+	for (let pageNumber = start; pageNumber <= end; pageNumber++) pageNumbers.push(pageNumber);
+	return pageNumbers;
+}
+
 export default {
 	/**
 	 * @description Renders the services dashboard page.
@@ -38,6 +69,7 @@ export default {
 					...client,
 					client_uri: isValidClientUrl(client.client_uri) ? client.client_uri : null,
 					initiate_login_uri: isValidClientUrl(client.initiate_login_uri) ? client.initiate_login_uri : null,
+					logo_uri: isValidClientUrl(client.logo_uri) ? client.logo_uri : null,
 				})),
 		});
 	},
@@ -85,16 +117,23 @@ export default {
 			if (typeof value === 'string') return value;
 			return '';
 		};
+		const formatAdvanced = (value) => {
+			if (typeof value === 'string') {
+				try {
+					return JSON.stringify(JSON.parse(value), null, 2);
+				} catch {
+					return value;
+				}
+			}
+			return JSON.stringify(value ?? {}, null, 2);
+		};
 		const viewFormData = {
 			...formData,
 			grant_types: toListText(formData.grant_types ?? ['authorization_code']),
 			response_types: toListText(formData.response_types ?? ['code']),
 			redirect_uris: toListText(formData.redirect_uris),
 			post_logout_redirect_uris: toListText(formData.post_logout_redirect_uris),
-			advanced:
-				typeof formData.advanced === 'string'
-					? formData.advanced
-					: JSON.stringify(formData.advanced ?? {}, null, 2),
+			advanced: formatAdvanced(formData.advanced),
 			hasSecret: Boolean(formData.hasSecret),
 		};
 
@@ -368,23 +407,90 @@ export default {
 
 	/**
 	 * @description Renders the audit log page.
-	 * Displays a list of audit logs. Either since last login or all of them.
+	 * Displays a paginated list of audit logs.
 	 * @param {Request} req - The request object.
 	 * @param {Response} res - The response object.
-	 * @param {boolean} onlySinceLastLogin -
+	 * @param {number} page - The page number.
+	 * @param {number} limit - The maximum number of entries per page.
 	 */
-	auditLog: (req, res, weeksBack) => {
-		// Fetch the full audit log
-		const since = Math.round(Date.now() / 1000) - weeksBack * 60 * 60 * 24 * 7;
-		const auditLog = auditService.getFullAuditLog(req.account, since);
+	auditLog: (req, res, page = 1, limit = 10) => {
+		const normalized = normalizeAuditPageParams(page, limit);
+		const result = auditService.getAuditLogPage(req.account, normalized.page, normalized.limit);
+		const totalEntries = result.totalEntries;
+		const totalPages = Math.ceil(totalEntries / normalized.limit);
 
-		// Sort the audit log entries by timestamp in descending order
-		auditLog.sort((a, b) => new Date(b.time) - new Date(a.time));
 		return res.render('pages/dashboard/account/audit-log', {
 			title: res.__('account.audit.title'),
-			weeksBack,
-			moreEntries: since > auditService.getFirstEntryFullAuditLog(req.account).time,
+			auditLogRetentionEnabled: env.AUDIT_LOG.DO_CLEANUP,
+			auditLogRetentionDays: env.AUDIT_LOG.RETENTION_DAYS,
+			auditLog: result.entries,
+			page: result.page,
+			limit: normalized.limit,
+			totalPages,
+			totalEntries,
+			pageNumbers: buildAuditPageNumbers(result.page, totalPages),
+		});
+	},
+
+	/**
+	 * @description Renders the system audit log page.
+	 * @param {Request} req - The request object.
+	 * @param {Response} res - The response object.
+	 * @param {number} page - The page number.
+	 * @param {number} limit - The maximum number of entries per page.
+	 */
+	systemAuditLog: (req, res, page = 1, limit = 10) => {
+		const normalized = normalizeAuditPageParams(page, limit);
+		const result = auditService.getSystemAuditLogPage(normalized.page, normalized.limit);
+		const paginatedEntries = result.entries;
+		const totalEntries = result.totalEntries;
+		const totalPages = Math.ceil(totalEntries / normalized.limit);
+
+		const accountTargetIds = new Set(
+			paginatedEntries
+				.filter((entry) => entry.targetType === 'account' && entry.targetId)
+				.map((entry) => entry.targetId)
+		);
+		const serviceTargetIds = new Set(
+			paginatedEntries
+				.filter((entry) => entry.targetType === 'service' && entry.targetId)
+				.map((entry) => entry.targetId)
+		);
+		const accountsById = accountTargetIds.size
+			? new Map(accountService.getAll().map((account) => [account.id, account]))
+			: new Map();
+		const servicesById = serviceTargetIds.size
+			? new Map(oidcClientService.list().map((client) => [client.client_id, client]))
+			: new Map();
+
+		const auditLog = paginatedEntries.map((entry) => {
+			let targetName = entry.targetName ?? null;
+			let targetDeleted = false;
+			if (entry.targetId) {
+				if (entry.targetType === 'account') {
+					const account = accountsById.get(entry.targetId);
+					targetDeleted = !account;
+					if (account) targetName = account.username ?? targetName;
+				} else if (entry.targetType === 'service') {
+					const service = servicesById.get(entry.targetId);
+					targetDeleted = !service;
+					if (service) targetName = service.client_name ?? targetName;
+				}
+			}
+			const sourceDeleted = Boolean(entry.accountId) && !entry.sourceUsername;
+			return { ...entry, targetName, targetDeleted, sourceDeleted };
+		});
+
+		return res.render('pages/dashboard/system-audit-log', {
+			title: res.__('title.system_audit_log'),
+			auditLogRetentionEnabled: env.AUDIT_LOG.DO_CLEANUP,
+			auditLogRetentionDays: env.AUDIT_LOG.RETENTION_DAYS,
 			auditLog,
+			page: result.page,
+			limit: normalized.limit,
+			totalPages,
+			totalEntries,
+			pageNumbers: buildAuditPageNumbers(result.page, totalPages),
 		});
 	},
 

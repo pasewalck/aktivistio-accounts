@@ -37,10 +37,11 @@ function consume(code) {
 /**
  * @description Finds an invite, retrieves and returns als informations
  * @param {Invite} code - The invite code to find.
+ * @param {{includeConsumed?: Boolean}} [options] - Optional lookup options.
  * @returns {Invite} - An invite object or null.
  */
-function getByCode(code) {
-	return userdataDriver.getInvite(code);
+function getByCode(code, options) {
+	return userdataDriver.getInvite(code, options);
 }
 /**
  * @description Validates if a given invite code is valid.

@@ -44,7 +44,7 @@ async function getInteractionDetailsNullable(req, res) {
  * @param {String} accountId - The ID of the authenticated account.
  */
 async function doLogin(res, req, interactionDetails, accountId) {
-	auditService.appendAuditLog({ id: accountId }, AuditActionType.LOGIN_SUCCESS, req);
+	auditService.appendAuditLog({ id: accountId }, AuditActionType.LOGIN_SUCCESS);
 	if (interactionDetails) {
 		// If interaction details are present, finish the interaction with the account ID
 		await provider.interactionFinished(
@@ -88,7 +88,7 @@ export default {
 		// If there are validation errors, render the login page with error messages
 		if (!errors.isEmpty()) {
 			const account = accountService.find.withUsername(data.username);
-			auditService.appendAuditLog(account, AuditActionType.LOGIN_FAIL, req);
+			auditService.appendAuditLog(account, AuditActionType.LOGIN_FAIL);
 			sharedRenderer.login(res, interactionDetails, data, errors.mapped());
 		} else {
 			// Check the provided username and password against the account service
@@ -163,11 +163,7 @@ export default {
 				},
 			});
 			// Append failed second factor login to audit log
-			auditService.appendAuditLog(
-				accountService.find.withUsername(data.username),
-				AuditActionType.LOGIN_2FA_FAIL,
-				req
-			);
+			auditService.appendAuditLog(accountService.find.withId(accountId), AuditActionType.LOGIN_2FA_FAIL);
 			// Render two factor login page again
 			sharedRenderer.twoFactorAuth(res, interactionDetails, data.twoFactorLoginToken, errors.mapped());
 		} else {

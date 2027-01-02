@@ -2,11 +2,12 @@ import { doMigrations, initDatabase } from '../helpers/database.js';
 import env from '../helpers/env.js';
 import adapterMigration000 from '../migrations/adapter/adapter.migration.000.js';
 import adapterMigration001 from '../migrations/adapter/adapter.migration.001.js';
+import adapterMigration002 from '../migrations/adapter/adapter.migration.002.js';
 
 // Initialize the database connection for the OIDC storage
 const databaseName = 'oidc';
 const { db } = initDatabase(databaseName, env.DATABASE_ENCRYPTION.KEYS.OIDC);
-doMigrations(db, [adapterMigration000, adapterMigration001]);
+doMigrations(db, [adapterMigration000, adapterMigration001, adapterMigration002]);
 
 /**
  * @description Remove an entry from storage by its ID.
@@ -170,15 +171,16 @@ function insertClientRow(client) {
 	db.prepare(
 		`
 		INSERT INTO clients (
-			client_id, client_name, client_secret, client_secret_expires_at,
+			client_id, client_name, description, client_secret, client_secret_expires_at,
 			application_type, token_endpoint_auth_method, grant_types, response_types,
 			redirect_uris, post_logout_redirect_uris, client_uri, initiate_login_uri,
 			logo_uri, advanced, hidden, created_at, updated_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 	).run(
 		client.client_id,
 		client.client_name,
+		client.description,
 		client.client_secret,
 		client.client_secret_expires_at,
 		client.application_type,
@@ -206,7 +208,7 @@ function updateClientRow(clientId, client) {
 	db.prepare(
 		`
 		UPDATE clients SET
-			client_name = ?, client_secret = ?, client_secret_expires_at = ?,
+			client_name = ?, description = ?, client_secret = ?, client_secret_expires_at = ?,
 			application_type = ?, token_endpoint_auth_method = ?, grant_types = ?,
 			response_types = ?, redirect_uris = ?, post_logout_redirect_uris = ?,
 			client_uri = ?, initiate_login_uri = ?, logo_uri = ?,
@@ -215,6 +217,7 @@ function updateClientRow(clientId, client) {
 	`
 	).run(
 		client.client_name,
+		client.description,
 		client.client_secret,
 		client.client_secret_expires_at,
 		client.application_type,

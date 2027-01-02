@@ -7,7 +7,7 @@ export default new MigrationVersion(3, [
 		db.exec(`
 			UPDATE accounts
 			SET last_login = CAST(strftime('%Y%m%d', last_login, 'unixepoch', 'localtime') AS INTEGER)
-			WHERE last_login IS NOT NULL;
+			WHERE last_login IS NOT NULL AND last_login > 0;
 		`);
 	}),
 ]);

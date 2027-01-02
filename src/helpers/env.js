@@ -81,6 +81,19 @@ export default {
 		CRON: load('DATABASE_BACKUP_CRON', { default: '0 0 * * *' }),
 		RETENTION_DAYS: load('DATABASE_BACKUP_RETENTION_DAYS', { default: 4, parse: Number }),
 	},
+	AUDIT_LOG: {
+		DO_CLEANUP: load('DO_AUDIT_LOG_CLEANUP', { default: true, parse: parseBoolean }),
+		RETENTION_DAYS: load('AUDIT_LOG_RETENTION_DAYS', {
+			default: 365,
+			parse: (value) => {
+				const parsed = Number(value);
+				if (!Number.isSafeInteger(parsed) || parsed < 1) {
+					throw new Error('AUDIT_LOG_RETENTION_DAYS must be a positive integer');
+				}
+				return parsed;
+			},
+		}),
+	},
 	DATABASE_ENCRYPTION: {
 		USE: load('USE_DATABASE_ENCRYPTION', { default: false, parse: parseBoolean }),
 		KEYS: {
