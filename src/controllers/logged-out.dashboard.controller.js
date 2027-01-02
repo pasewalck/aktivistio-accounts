@@ -3,6 +3,7 @@ import provider from '../helpers/oidc/provider.js';
 
 import { matchedData, validationResult } from 'express-validator';
 import { setProviderSession } from '../helpers/oidc/session.js';
+import { setSession } from '../middlewares/session.middleware.js';
 import accountService from '../services/account.service.js';
 import sharedRenderer from '../renderers/shared.renderer.js';
 import { hashPassword } from '../helpers/hash-string.js';
@@ -252,14 +253,16 @@ export default {
 		}
 
 		// Store account creation data in the session
-		req.session.accountCreation = {
-			username: data.username,
-			passwordHash: await hashPassword(data.password),
-			recoveryMethod: data.recoveryMethod,
-			recoveryEmailHash: data.recoveryEmail ? await hashPassword(data.recoveryEmail) : null,
-			recoveryTokenHash: data.recoveryToken ? await hashPassword(data.recoveryToken) : null,
-			inviteCode: data.inviteCode,
-		};
+		await setSession(req, {
+			accountCreation: {
+				username: data.username,
+				passwordHash: await hashPassword(data.password),
+				recoveryMethod: data.recoveryMethod,
+				recoveryEmailHash: data.recoveryEmail ? await hashPassword(data.recoveryEmail) : null,
+				recoveryTokenHash: data.recoveryToken ? await hashPassword(data.recoveryToken) : null,
+				inviteCode: data.inviteCode,
+			},
+		});
 
 		await dashboardAuthRenderer.initAccountPageConsent(res, true, {}); // Render consent page
 	},
@@ -281,15 +284,17 @@ export default {
 		const actionTokenEntry = accountService.actionToken.getEntry(ActionTokenTypes.ACCOUNT_SETUP, data.actionToken);
 
 		// Store account setup data in the session
-		req.session.accountSetup = {
-			passwordHash: await hashPassword(data.password),
-			recoveryMethod: data.recoveryMethod,
-			username: data.username,
-			recoveryEmailHash: data.recoveryEmail ? await hashPassword(data.recoveryEmail) : null,
-			recoveryTokenHash: data.recoveryToken ? await hashPassword(data.recoveryToken) : null,
-			accountId: actionTokenEntry.payload.accountId,
-			actionToken: data.actionToken,
-		};
+		await setSession(req, {
+			accountSetup: {
+				passwordHash: await hashPassword(data.password),
+				recoveryMethod: data.recoveryMethod,
+				username: data.username,
+				recoveryEmailHash: data.recoveryEmail ? await hashPassword(data.recoveryEmail) : null,
+				recoveryTokenHash: data.recoveryToken ? await hashPassword(data.recoveryToken) : null,
+				accountId: actionTokenEntry.payload.accountId,
+				actionToken: data.actionToken,
+			},
+		});
 
 		await dashboardAuthRenderer.initAccountPageConsent(res, false, {
 			actionToken: data.actionToken,
@@ -314,7 +319,7 @@ export default {
 		if (!accountSession || !accountSession.inviteCode || !accountSession.username || !accountSession.passwordHash) {
 			throw new ClientError(res.__('validation.account.session_invalid'));
 		}
-		req.session.accountCreation = null; // Clear the session data after use
+		await setSession(req, {}); // Clear the session data after use and rotate the session ID
 
 		// Check if invite code is still valid.
 		if (!invitesService.validate(accountSession.inviteCode))
@@ -380,7 +385,7 @@ export default {
 
 		accountService.actionToken.consume(ActionTokenTypes.ACCOUNT_SETUP, accountSession.actionToken);
 
-		req.session.accountSetup = null; // Clear the session data after use
+		await setSession(req, {}); // Clear the session data after use and rotate the session ID
 
 		accountService.password.setHash(account, accountSession.passwordHash); // Set the hashed password for the account
 

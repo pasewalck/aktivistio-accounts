@@ -11,16 +11,22 @@ const secrets = await secretService.getEntries('CSRF_SECRET', () => generateAsci
 	graceTime: 2,
 });
 
+const csrfCookieOptions = {
+	sameSite: 'strict',
+	path: '/',
+	httpOnly: true,
+	maxAge: 24 * 60 * 60 * 1000, // set max age to 1 day
+	secure: env.IS_SECURE_CONTEXT,
+};
+
+const csrfSessionCookieName = env.IS_SECURE_CONTEXT ? '__Host-psifi.x-csrf-id' : 'psifi.x-csrf-id';
+
 /**
- * @description Returns a stable session-bound identifier for CSRF token binding.
+ * @description Returns the dedicated CSRF identifier, independent of the login session.
  * @param {import("express").Request} req - The request object.
  * @returns {String} - The CSRF session identifier.
  */
-const getCsrfSessionIdentifier = (req) => {
-	if (!req.session) return '';
-	if (!req.session.csrfIdentifier) req.session.csrfIdentifier = randomUUID();
-	return req.session.csrfIdentifier;
-};
+const getCsrfSessionIdentifier = (req) => req.csrfSessionIdentifier ?? '';
 
 /**
  * @description Configuration for CSRF protection middleware.
@@ -29,13 +35,7 @@ const getCsrfSessionIdentifier = (req) => {
 const { generateCsrfToken, validateRequest } = doubleCsrf({
 	getSecret: () => secrets,
 	cookieName: env.IS_SECURE_CONTEXT ? '__Host-psifi.x-csrf-token' : 'psifi.x-csrf-token',
-	cookieOptions: {
-		sameSite: 'strict',
-		path: '/',
-		httpOnly: true,
-		maxAge: 24 * 60 * 60 * 1000, // set max age to 1 day
-		secure: env.IS_SECURE_CONTEXT,
-	},
+	cookieOptions: csrfCookieOptions,
 	size: 64,
 	ignoredMethods: ['GET', 'HEAD', 'OPTIONS'],
 	getSessionIdentifier: getCsrfSessionIdentifier,
@@ -54,6 +54,15 @@ const { generateCsrfToken, validateRequest } = doubleCsrf({
  * @param {import("express").NextFunction} next - The next middleware function.
  */
 const csrfProtection = (req, res, next) => {
+	// Keep the CSRF identifier in its own cookie so login session regeneration does not invalidate tokens
+	const existingIdentifier = req.cookies?.[csrfSessionCookieName];
+	if (typeof existingIdentifier === 'string' && existingIdentifier.length > 0) {
+		req.csrfSessionIdentifier = existingIdentifier;
+	} else {
+		req.csrfSessionIdentifier = randomUUID();
+		res.cookie(csrfSessionCookieName, req.csrfSessionIdentifier, csrfCookieOptions);
+	}
+
 	if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || validateRequest(req)) {
 		res.locals.csrfToken = generateCsrfToken(req, res);
 		next();

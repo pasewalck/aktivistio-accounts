@@ -14,6 +14,27 @@ const SqliteStore = betterSqlite3SessionStore(session);
 const { db } = initDatabase('sessions', env.DATABASE_ENCRYPTION.KEYS.SESSIONS);
 
 /**
+ * @description Regenerates the short-lived Express session and sets the provided data.
+ * Always rotating the session ID defends against session fixation when storing new state.
+ * @param {import("express").Request} req - The request object.
+ * @param {Object} [data={}] - Session data to set on the new session.
+ * @returns {Promise<Object>} - The regenerated session.
+ */
+export async function setSession(req, data = {}) {
+	if (typeof req.session?.regenerate !== 'function') {
+		if (!req.session) req.session = {};
+		Object.assign(req.session, data);
+		return req.session;
+	}
+
+	await new Promise((resolve, reject) => {
+		req.session.regenerate((error) => (error ? reject(error) : resolve()));
+	});
+	Object.assign(req.session, data);
+	return req.session;
+}
+
+/**
  * @description Middleware for managing user sessions in the application.
  * This middleware uses SQLite for session storage and configures various session options.
  * @type {import("express-session").SessionOptions}
