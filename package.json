@@ -1,6 +1,6 @@
 {
 	"name": "c.authy",
-	"version": "1.4.1",
+	"version": "1.4.2",
 	"main": "server.js",
 	"type": "module",
 	"scripts": {
