@@ -55,7 +55,7 @@
                                     <%= logEntry.count %>x
                                 </span>
                                 <span class="text-sm text-gray-700">
-                                    <%= logEntry.actionType.displayName %>
+                                    <%= __(`audit.action_type.${logEntry.actionType.type}`) %>
                                 </span>
                             </div>
                             <div class="text-sm text-gray-500">
