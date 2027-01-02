@@ -1,0 +1,92 @@
+<div class="max-w-7xl mx-auto space-y-6">
+    <div class="bg-white shadow sm:rounded-lg">
+        <div class="px-4 py-5 sm:px-6 flex justify-between items-center">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">
+                <%= __("title.system_audit_log") %>
+            </h3>
+            <% if (moreEntries) { %>
+                <div class="text-sm">
+                     <span class="text-gray-500"><%= __("account.audit_log.entries_since", weeksBack) %></span>
+                     <a href="<%= urlUtils.extendUrl(baseUrl, 'system/audit-log?weeks='+(weeksBack+1)).href %>" class="font-medium text-indigo-600 hover:text-indigo-500">
+                        <%= __("account.audit_log.view_more") %>
+                    </a>
+                </div>
+            <% } else { %>
+                <div class="text-sm text-gray-500">
+                    <%= __("account.audit_log.no_more_entries") %>
+                </div>
+            <% } %>
+        </div>
+
+        <% if (auditLogRetentionEnabled) { %>
+            <div class="border-t border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-500 sm:px-6">
+                <%= __("account.audit_log.retention_notice", auditLogRetentionDays) %>
+            </div>
+        <% } %>
+
+        <div class="border-t border-gray-200">
+            <% const targetTypeTranslations = {
+                account: __("admin.system_audit.target_type_account"),
+                service: __("admin.system_audit.target_type_service"),
+                invite: __("admin.system_audit.target_type_invite"),
+                system: __("admin.system_audit.target_type_system"),
+            }; %>
+            <% function formatTimestamp(timestamp) {
+                const logDate = new Date(timestamp);
+                const now = new Date();
+                if (logDate.toDateString() === now.toDateString()) {
+                    const delta = Math.floor((now - logDate) / 1000);
+                    if (delta < 60) return __("time.seconds_ago", delta);
+                    if (delta < 3600) return __("time.minutes_ago", Math.floor(delta / 60));
+                    return __("time.hours_ago", Math.floor(delta / 3600));
+                } else {
+                    return logDate.toLocaleDateString();
+                }
+            } %>
+            <ul class="divide-y divide-gray-200">
+                <% if (auditLog.length === 0) { %>
+                    <li class="px-4 py-8 sm:px-6 text-center text-gray-500 italic">
+                        <%= __("admin.system_audit.empty") %>
+                    </li>
+                <% } %>
+                <% for (let index=0; index < auditLog.length; index++) { %>
+                    <%
+                        const logEntry = auditLog[index];
+                        const targetDisplay = logEntry.targetDeleted
+                            ? __("admin.system_audit.deleted")
+                            : (logEntry.targetName || logEntry.targetId || __("admin.system_audit.unknown"));
+                        const targetTypeDisplay = targetTypeTranslations[logEntry.targetType] || __("admin.system_audit.unknown");
+                        let bgClass = "bg-white";
+                        if (logEntry.actionType.alertLevel == 1) {
+                            bgClass = "bg-yellow-50";
+                        } else if (logEntry.actionType.alertLevel == 2) {
+                            bgClass = "bg-red-50";
+                        }
+                    %>
+                    <li class="px-4 py-4 sm:px-6 <%= bgClass %>">
+                        <div class="flex items-center justify-between">
+                            <div class="flex flex-col space-y-1">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-sm font-medium text-gray-900">
+                                        <%= logEntry.count %>x
+                                    </span>
+                                    <span class="text-sm text-gray-700">
+                                        <%= logEntry.actionType.displayName %>
+                                    </span>
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    <%= __("admin.system_audit.source") %>: <%= logEntry.sourceDeleted ? __("admin.system_audit.deleted") : (logEntry.sourceUsername || logEntry.accountId || __("admin.system_audit.unknown")) %>
+                                    &middot;
+                                    <%= __("admin.system_audit.target") %>: <%= targetTypeDisplay %> (<%= targetDisplay %><% if (logEntry.targetId && logEntry.targetId !== targetDisplay) { %> [<%= logEntry.targetId %>]<% } %>)
+                                </div>
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                <%= formatTimestamp(logEntry.time*1000) %>
+                            </div>
+                        </div>
+                    </li>
+                <% } %>
+            </ul>
+        </div>
+    </div>
+</div>

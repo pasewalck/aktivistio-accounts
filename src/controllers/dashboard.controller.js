@@ -94,11 +94,11 @@ export default {
 		if (!errors.isEmpty()) {
 			// Append password change fail if fail is due to incorrect password
 			if (errors.mapped()['currentPassword'])
-				auditService.appendAuditLog(req.account, AuditActionType.PASSWORD_CHANGE_FAIL, req);
+				auditService.appendAuditLog(req.account, AuditActionType.PASSWORD_CHANGE_FAIL);
 			return dashboardRenderer.accountChangePassword(req, res, data, errors.mapped());
 		}
 
-		auditService.appendAuditLog(req.account, AuditActionType.PASSWORD_CHANGED, req);
+		auditService.appendAuditLog(req.account, AuditActionType.PASSWORD_CHANGED);
 
 		await accountService.password.set(req.account, data.newPassword);
 		const currentSession = await provider.Session.get(provider.createContext(req, res));
@@ -167,8 +167,7 @@ export default {
 
 		auditService.appendAuditLog(
 			req.account,
-			data.secret ? AuditActionType.TWO_FACTOR_AUTH_ENABLED : AuditActionType.TWO_FACTOR_AUTH_DISABLED,
-			req
+			data.secret ? AuditActionType.TWO_FACTOR_AUTH_ENABLED : AuditActionType.TWO_FACTOR_AUTH_DISABLED
 		);
 
 		accountService.twoFactorAuth.set(req.account, data.secret);
@@ -188,7 +187,7 @@ export default {
 			return dashboardRenderer.twoFactorAuth(req, res, data, errors.mapped());
 		}
 
-		auditService.appendAuditLog(req.account, AuditActionType.TWO_FACTOR_AUTH_DISABLED, req);
+		auditService.appendAuditLog(req.account, AuditActionType.TWO_FACTOR_AUTH_DISABLED);
 
 		accountService.twoFactorAuth.set(req.account, null);
 		res.redirect(extendUrl(env.BASE_URL, 'account', '2fa').href);
@@ -252,11 +251,11 @@ export default {
 		if (!errors.isEmpty()) {
 			// Append recovery method change fail if fail is due to incorrect password
 			if (errors.mapped()['currentPassword'])
-				auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATE_FAIL, req);
+				auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATE_FAIL);
 			return dashboardRenderer.deleteRecoveryMethod(req, res, 'email', data, errors.mapped());
 		}
 
-		auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATED, req);
+		auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATED);
 
 		await accountService.recovery.email.set(req.account, null);
 		res.redirect(extendUrl(env.BASE_URL, 'account', 'recovery').href);
@@ -275,11 +274,11 @@ export default {
 		if (!errors.isEmpty()) {
 			// Append recovery method change fail if fail is due to incorrect password
 			if (errors.mapped()['currentPassword'])
-				auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATE_FAIL, req);
+				auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATE_FAIL);
 			return dashboardRenderer.deleteRecoveryMethod(req, res, 'token', data, errors.mapped());
 		}
 
-		auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATED, req);
+		auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATED);
 
 		await accountService.recovery.token.set(req.account, null);
 		res.redirect(extendUrl(env.BASE_URL, 'account', 'recovery').href);
@@ -298,11 +297,11 @@ export default {
 		if (!errors.isEmpty()) {
 			// Append recovery method change fail if fail is due to incorrect password
 			if (errors.mapped()['currentPassword'])
-				auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATE_FAIL, req);
+				auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATE_FAIL);
 			return dashboardRenderer.setRecoveryEmail(req, res, data, errors.mapped());
 		}
 
-		auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATED, req);
+		auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATED);
 
 		await accountService.recovery.email.set(req.account, data.email);
 		res.redirect(extendUrl(env.BASE_URL, 'account', 'recovery').href);
@@ -321,11 +320,11 @@ export default {
 		if (!errors.isEmpty()) {
 			// Append recovery method change fail if fail is due to incorrect password
 			if (errors.mapped()['currentPassword'])
-				auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATE_FAIL, req);
+				auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATE_FAIL);
 			return dashboardRenderer.setRecoveryToken(req, res, data, errors.mapped());
 		}
 
-		auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATED, req);
+		auditService.appendAuditLog(req.account, AuditActionType.RECOVERY_METHOD_UPDATED);
 
 		await accountService.recovery.token.set(req.account, req.body.token);
 		res.redirect(extendUrl(env.BASE_URL, 'account', 'recovery').href);
@@ -385,13 +384,16 @@ export default {
 			throw new ClientError(res.__('validation.invite.system_permission_denied'));
 		}
 
-		invitesService.generate.single({
+		const code = invitesService.generate.single({
 			maxUses: parseInt(data.count, 10),
 			linkedAccount: isSystemInvite ? null : req.account,
 			expireDate: data.date ? data.date : null,
 			systemInvite: isSystemInvite,
 			label: data.label ? data.label : null,
 		});
+		if (isSystemInvite) {
+			auditService.appendAuditLog(req.account, AuditActionType.SYSTEM_INVITE_CREATED, code, data.label || null);
+		}
 		res.redirect(extendUrl(env.BASE_URL, 'invites', 'new').href);
 	},
 
@@ -465,7 +467,16 @@ export default {
 			throw new ClientError(errors.array()[0].msg);
 		}
 
+		const invite = invitesService.getByCode(data.code, { includeConsumed: true });
 		invitesService.remove(data.code);
+		if (invite?.isSystemInvite()) {
+			auditService.appendAuditLog(
+				req.account,
+				AuditActionType.SYSTEM_INVITE_DELETED,
+				data.code,
+				invite.label || null
+			);
+		}
 		res.redirect(extendUrl(env.BASE_URL, 'invites').href);
 	},
 
@@ -509,7 +520,12 @@ export default {
 		let result;
 		try {
 			result = oidcClientService.create(req.body);
-			auditService.appendAuditLog(req.account, AuditActionType.SERVICE_CREATED, req);
+			auditService.appendAuditLog(
+				req.account,
+				AuditActionType.SERVICE_CREATED,
+				result.client.client_id,
+				result.client.client_name ?? null
+			);
 		} catch (error) {
 			if (error instanceof ClientError) {
 				return dashboardRenderer.manageService(
@@ -576,7 +592,12 @@ export default {
 		let result;
 		try {
 			result = oidcClientService.update(clientId, req.body);
-			auditService.appendAuditLog(req.account, AuditActionType.SERVICE_UPDATED, req);
+			auditService.appendAuditLog(
+				req.account,
+				AuditActionType.SERVICE_UPDATED,
+				clientId,
+				result.client.client_name ?? null
+			);
 		} catch (error) {
 			if (error instanceof ClientError) {
 				const client = oidcClientService.findForAdmin(clientId);
@@ -618,7 +639,12 @@ export default {
 		let result;
 		try {
 			result = oidcClientService.rotateSecret(clientId);
-			auditService.appendAuditLog(req.account, AuditActionType.SERVICE_SECRET_ROTATED, req);
+			auditService.appendAuditLog(
+				req.account,
+				AuditActionType.SERVICE_SECRET_ROTATED,
+				clientId,
+				result.client.client_name ?? null
+			);
 		} catch (error) {
 			if (error instanceof ClientError) {
 				throw new ClientError(res.__(error.message));
@@ -652,8 +678,10 @@ export default {
 			);
 		}
 
+		const client = oidcClientService.findForAdmin(clientId);
+		if (!client) throw new ClientError(res.__('adapter.client.not_found'));
 		oidcClientService.remove(clientId);
-		auditService.appendAuditLog(req.account, AuditActionType.SERVICE_DELETED, req);
+		auditService.appendAuditLog(req.account, AuditActionType.SERVICE_DELETED, clientId, client.client_name ?? null);
 		res.redirect(extendUrl(env.BASE_URL, 'services').href);
 	},
 
@@ -692,6 +720,7 @@ export default {
 			return dashboardRenderer.userAdd(req, res, data, errors.mapped());
 		}
 		const user = await accountService.create(data.username, data.role);
+		auditService.appendAuditLog(req.account, AuditActionType.USER_CREATED_BY_ADMIN, user.id, user.username);
 
 		dashboardRenderer.manageUser(req, res, user.id);
 	},
@@ -728,6 +757,21 @@ export default {
 	},
 
 	/**
+	 * @description Renders the system audit log overview.
+	 * @param {Request} req - The request object.
+	 * @param {Response} res - The response object.
+	 */
+	systemAuditLog: async (req, res) => {
+		const errors = await validationResult(req);
+		const data = await matchedData(req);
+
+		if (!errors.isEmpty()) {
+			throw new ClientError(errors.array()[0].msg);
+		}
+		dashboardRenderer.systemAuditLog(req, res, data.weeks ? data.weeks : 1);
+	},
+
+	/**
 	 * @description Handles the POST request to update a user's role.
 	 * Validates the request data and updates the user's role if valid.
 	 * @param {Request} req - The request object.
@@ -741,7 +785,14 @@ export default {
 			return dashboardRenderer.manageUser(req, res, data.id, data, errors.mapped());
 		}
 
-		accountService.setRole(accountService.find.withId(data.id), data.accountUpdateRole);
+		const account = accountService.find.withId(data.id);
+		accountService.setRole(account, data.accountUpdateRole);
+		auditService.appendAuditLog(
+			req.account,
+			AuditActionType.USER_ROLE_UPDATED_BY_ADMIN,
+			data.id,
+			account?.username ?? null
+		);
 		res.redirect(extendUrl(env.BASE_URL, 'user', 'manage', data.id).href);
 	},
 
@@ -759,7 +810,14 @@ export default {
 			return dashboardRenderer.manageUser(req, res, data.id, data, errors.mapped());
 		}
 
-		accountService.purge(accountService.find.withId(data.id));
+		const account = accountService.find.withId(data.id);
+		accountService.purge(account);
+		auditService.appendAuditLog(
+			req.account,
+			AuditActionType.USER_DELETED_BY_ADMIN,
+			data.id,
+			account?.username ?? null
+		);
 		res.redirect(extendUrl(env.BASE_URL, 'users').href);
 	},
 
@@ -784,6 +842,12 @@ export default {
 
 		const link = accountService.actionLink.createSetupLink(account, PasswordResetChannels.ADMIN, 60 * 60 * 24 * 7); // 7 Days
 		mailService.send.setupLink(link, data.email, res.locals);
+		auditService.appendAuditLog(
+			req.account,
+			AuditActionType.ACCOUNT_SETUP_EMAIL_SENT_BY_ADMIN,
+			account.id,
+			account.username
+		);
 
 		dashboardRenderer.setupEmailSent(res);
 	},
@@ -801,12 +865,16 @@ export default {
 			return dashboardRenderer.manageUser(req, res, data.id, data, errors.mapped());
 		}
 
-		const link = accountService.actionLink.createRecoveryLink(
-			accountService.find.withId(data.id),
-			PasswordResetChannels.ADMIN,
-			60 * 60 * 24
-		);
+		const account = accountService.find.withId(data.id);
+		if (!account) throw new ClientError(res.__('validation.account.not_found'));
+		const link = accountService.actionLink.createRecoveryLink(account, PasswordResetChannels.ADMIN, 60 * 60 * 24);
 		mailService.send.recoveryLink(link, data.email, res.locals);
+		auditService.appendAuditLog(
+			req.account,
+			AuditActionType.PASSWORD_RECOVERY_GRANTED_BY_ADMIN_STARTED,
+			account.id,
+			account.username
+		);
 
 		dashboardRenderer.recoveryEmailSent(res);
 	},

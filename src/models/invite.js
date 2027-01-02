@@ -14,8 +14,9 @@ export class Invite {
 	 * @param {number|null} lastUse - Unix timestamp when the invite was last used (null if never used).
 	 * @param {import('./accounts.js')|null} linkedAccount - The account that created this invite (null for system invites).
 	 * @param {boolean} systemInvite - Whether this is a system-wide invite.
+	 * @param {string|null} [label=null] - Optional label attached to the invite.
 	 */
-	constructor(code, createDate, uses, maxUses, expireDate, lastUse, linkedAccount, systemInvite) {
+	constructor(code, createDate, uses, maxUses, expireDate, lastUse, linkedAccount, systemInvite, label = null) {
 		this.code = code;
 		this.createDate = createDate;
 		this.uses = uses;
@@ -24,6 +25,7 @@ export class Invite {
 		this.lastUse = lastUse;
 		this.linkedAccount = linkedAccount;
 		this.systemInvite = systemInvite;
+		this.label = label;
 	}
 
 	/**

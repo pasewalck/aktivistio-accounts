@@ -385,13 +385,68 @@ export default {
 		// Fetch the full audit log
 		const since = Math.round(Date.now() / 1000) - weeksBack * 60 * 60 * 24 * 7;
 		const auditLog = auditService.getFullAuditLog(req.account, since);
+		const firstEntry = auditService.getFirstEntryFullAuditLog(req.account);
 
 		// Sort the audit log entries by timestamp in descending order
 		auditLog.sort((a, b) => new Date(b.time) - new Date(a.time));
 		return res.render('pages/dashboard/account/audit-log', {
 			title: res.__('account.audit.title'),
 			weeksBack,
-			moreEntries: since > auditService.getFirstEntryFullAuditLog(req.account).time,
+			moreEntries: firstEntry ? since > firstEntry.time : false,
+			auditLogRetentionEnabled: env.AUDIT_LOG.DO_CLEANUP,
+			auditLogRetentionDays: env.AUDIT_LOG.RETENTION_DAYS,
+			auditLog,
+		});
+	},
+
+	/**
+	 * @description Renders the system audit log page.
+	 * @param {Request} req - The request object.
+	 * @param {Response} res - The response object.
+	 * @param {number} weeksBack - Number of weeks to display.
+	 */
+	systemAuditLog: (req, res, weeksBack) => {
+		const since = Math.round(Date.now() / 1000) - weeksBack * 60 * 60 * 24 * 7;
+		const entries = auditService.getSystemFullAuditLog(since);
+		const accountTargetIds = new Set(
+			entries.filter((entry) => entry.targetType === 'account' && entry.targetId).map((entry) => entry.targetId)
+		);
+		const serviceTargetIds = new Set(
+			entries.filter((entry) => entry.targetType === 'service' && entry.targetId).map((entry) => entry.targetId)
+		);
+		const accountsById = accountTargetIds.size
+			? new Map(accountService.getAll().map((account) => [account.id, account]))
+			: new Map();
+		const servicesById = serviceTargetIds.size
+			? new Map(oidcClientService.list().map((client) => [client.client_id, client]))
+			: new Map();
+
+		const auditLog = entries.map((entry) => {
+			let targetName = entry.targetName ?? null;
+			let targetDeleted = false;
+			if (entry.targetId) {
+				if (entry.targetType === 'account') {
+					const currentName = accountsById.get(entry.targetId)?.username ?? null;
+					targetName = currentName ?? targetName;
+					if (!targetName) targetDeleted = true;
+				} else if (entry.targetType === 'service') {
+					const currentName = servicesById.get(entry.targetId)?.client_name ?? null;
+					targetName = currentName ?? targetName;
+					if (!targetName) targetDeleted = true;
+				}
+			}
+			const sourceDeleted = Boolean(entry.accountId) && !entry.sourceUsername;
+			return { ...entry, targetName, targetDeleted, sourceDeleted };
+		});
+		const firstEntry = auditService.getFirstEntryFullSystemAuditLog();
+
+		auditLog.sort((a, b) => new Date(b.time) - new Date(a.time));
+		return res.render('pages/dashboard/system-audit-log', {
+			title: res.__('title.system_audit_log'),
+			weeksBack,
+			moreEntries: firstEntry ? since > firstEntry.time : false,
+			auditLogRetentionEnabled: env.AUDIT_LOG.DO_CLEANUP,
+			auditLogRetentionDays: env.AUDIT_LOG.RETENTION_DAYS,
 			auditLog,
 		});
 	},

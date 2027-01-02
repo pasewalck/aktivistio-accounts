@@ -11,8 +11,18 @@
                         <%= __("account.audit_log.view_more") %>
                      </a>
                 </div>
+            <% } else { %>
+                <div class="text-sm text-gray-500">
+                    <%= __("account.audit_log.no_more_entries") %>
+                </div>
             <% } %>
         </div>
+
+        <% if (auditLogRetentionEnabled) { %>
+            <div class="border-t border-gray-200 bg-gray-50 px-4 py-2 text-xs text-gray-500 sm:px-6">
+                <%= __("account.audit_log.retention_notice", auditLogRetentionDays) %>
+            </div>
+        <% } %>
 
         <div class="border-t border-gray-200">
             <% function formatTimestamp(timestamp) {

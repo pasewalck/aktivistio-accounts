@@ -9,6 +9,7 @@ export class AuditActionType {
 		type: 'REGISTER',
 		displayName: 'User Registration Completed',
 		alertLevel: 0,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -17,6 +18,7 @@ export class AuditActionType {
 		type: 'LOGIN_FAIL',
 		displayName: 'User Login Attempt Blocked',
 		alertLevel: 1,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -25,6 +27,7 @@ export class AuditActionType {
 		type: 'LOGIN_SUCCESS',
 		displayName: 'User Successfully Logged In',
 		alertLevel: 0,
+		targetType: 'account',
 		replaceActionTypes: [AuditActionType.LOGIN_FAIL],
 	};
 
@@ -33,6 +36,7 @@ export class AuditActionType {
 		type: 'LOGIN_2FA_FAIL',
 		displayName: 'Two-Factor Authentication Failed During Login',
 		alertLevel: 2,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -41,6 +45,7 @@ export class AuditActionType {
 		type: 'PASSWORD_RECOVERY_WITH_EMAIL_STARTED',
 		displayName: 'Password Recovery with Email Started',
 		alertLevel: 1,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -49,6 +54,7 @@ export class AuditActionType {
 		type: 'PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_TOKEN',
 		displayName: 'Password Recovery Email Token Hard Fail',
 		alertLevel: 2,
+		targetType: 'account',
 		replaceActionTypes: [AuditActionType.PASSWORD_RECOVERY_WITH_EMAIL_STARTED],
 	};
 
@@ -57,6 +63,7 @@ export class AuditActionType {
 		type: 'PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_EMAIL',
 		displayName: 'Password Recovery Email Hard Fail',
 		alertLevel: 2,
+		targetType: 'account',
 		replaceActionTypes: [AuditActionType.PASSWORD_RECOVERY_WITH_EMAIL_STARTED],
 	};
 
@@ -65,6 +72,7 @@ export class AuditActionType {
 		type: 'PASSWORD_RECOVERY_WITH_EMAIL_COMPLETE',
 		displayName: 'Password Recovery with Email Complete',
 		alertLevel: 0,
+		targetType: 'account',
 		replaceActionTypes: [
 			AuditActionType.PASSWORD_RECOVERY_WITH_EMAIL_STARTED,
 			AuditActionType.PASSWORD_RECOVERY_WITH_EMAIL_HARD_FAIL_AT_TOKEN,
@@ -77,6 +85,7 @@ export class AuditActionType {
 		type: 'PASSWORD_RECOVERY_WITH_TOKEN_STARTED',
 		displayName: 'Password Recovery with Token Started',
 		alertLevel: 1,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -85,6 +94,7 @@ export class AuditActionType {
 		type: 'PASSWORD_RECOVERY_GRANTED_BY_ADMIN_STARTED',
 		displayName: 'Password Recovery granted by an admin started',
 		alertLevel: 0,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -93,6 +103,7 @@ export class AuditActionType {
 		type: 'PASSWORD_RECOVERY_WITH_TOKEN_HARD_FAIL',
 		displayName: 'Password Recovery Token Hard Fail',
 		alertLevel: 1,
+		targetType: 'account',
 		replaceActionTypes: [AuditActionType.PASSWORD_RECOVERY_WITH_TOKEN_STARTED],
 	};
 
@@ -101,6 +112,7 @@ export class AuditActionType {
 		type: 'PASSWORD_RECOVERY_WITH_TOKEN_COMPLETE',
 		displayName: 'Password Recovery with Token Complete',
 		alertLevel: 0,
+		targetType: 'account',
 		replaceActionTypes: [
 			AuditActionType.PASSWORD_RECOVERY_WITH_TOKEN_STARTED,
 			AuditActionType.PASSWORD_RECOVERY_WITH_TOKEN_HARD_FAIL,
@@ -112,6 +124,7 @@ export class AuditActionType {
 		type: 'PASSWORD_RECOVERY_GRANTED_BY_ADMIN_COMPLETE',
 		displayName: 'Password Recovery granted by an admin Complete',
 		alertLevel: 0,
+		targetType: 'account',
 		replaceActionTypes: [AuditActionType.PASSWORD_RECOVERY_GRANTED_BY_ADMIN_STARTED],
 	};
 
@@ -120,6 +133,7 @@ export class AuditActionType {
 		type: 'TWO_FACTOR_AUTH_ENABLED',
 		displayName: 'Two-Factor Authentication Enabled',
 		alertLevel: 0,
+		targetType: 'account',
 		replaceActionTypes: [
 			AuditActionType.PASSWORD_RECOVERY_WITH_TOKEN_HARD_FAIL,
 			AuditActionType.PASSWORD_RECOVERY_WITH_EMAIL_STARTED,
@@ -131,6 +145,7 @@ export class AuditActionType {
 		type: 'TWO_FACTOR_AUTH_DISABLED',
 		displayName: 'Two-Factor Authentication Disabled',
 		alertLevel: 1,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -139,6 +154,7 @@ export class AuditActionType {
 		type: 'PASSWORD_CHANGED',
 		displayName: 'User Password Changed',
 		alertLevel: 1,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -147,6 +163,7 @@ export class AuditActionType {
 		type: 'PASSWORD_CHANGE_FAIL',
 		displayName: 'Password Change Attempt Blocked',
 		alertLevel: 2,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -155,6 +172,7 @@ export class AuditActionType {
 		type: 'RECOVERY_METHOD_UPDATE_FAIL',
 		displayName: 'User Recovery Method Update Blocked',
 		alertLevel: 2,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -163,6 +181,7 @@ export class AuditActionType {
 		type: 'RECOVERY_METHOD_UPDATED',
 		displayName: 'User Recovery Method Updated',
 		alertLevel: 0,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -171,6 +190,7 @@ export class AuditActionType {
 		type: 'SERVICE_CREATED',
 		displayName: 'OIDC Service Created',
 		alertLevel: 0,
+		targetType: 'service',
 		replaceActionTypes: [],
 	};
 
@@ -179,6 +199,7 @@ export class AuditActionType {
 		type: 'SERVICE_UPDATED',
 		displayName: 'OIDC Service Updated',
 		alertLevel: 1,
+		targetType: 'service',
 		replaceActionTypes: [],
 	};
 
@@ -187,6 +208,7 @@ export class AuditActionType {
 		type: 'SERVICE_DELETED',
 		displayName: 'OIDC Service Deleted',
 		alertLevel: 1,
+		targetType: 'service',
 		replaceActionTypes: [],
 	};
 
@@ -195,6 +217,61 @@ export class AuditActionType {
 		type: 'SERVICE_SECRET_ROTATED',
 		displayName: 'OIDC Service Secret Rotated',
 		alertLevel: 1,
+		targetType: 'service',
+		replaceActionTypes: [],
+	};
+
+	static SYSTEM_INVITE_CREATED = {
+		id: 23,
+		type: 'SYSTEM_INVITE_CREATED',
+		displayName: 'System Invite Created',
+		alertLevel: 1,
+		targetType: 'invite',
+		replaceActionTypes: [],
+	};
+
+	static SYSTEM_INVITE_DELETED = {
+		id: 24,
+		type: 'SYSTEM_INVITE_DELETED',
+		displayName: 'System Invite Deleted',
+		alertLevel: 1,
+		targetType: 'invite',
+		replaceActionTypes: [],
+	};
+
+	static USER_CREATED_BY_ADMIN = {
+		id: 25,
+		type: 'USER_CREATED_BY_ADMIN',
+		displayName: 'User Created by Admin',
+		alertLevel: 1,
+		targetType: 'account',
+		replaceActionTypes: [],
+	};
+
+	static USER_DELETED_BY_ADMIN = {
+		id: 26,
+		type: 'USER_DELETED_BY_ADMIN',
+		displayName: 'User Deleted by Admin',
+		alertLevel: 2,
+		targetType: 'account',
+		replaceActionTypes: [],
+	};
+
+	static ACCOUNT_SETUP_EMAIL_SENT_BY_ADMIN = {
+		id: 27,
+		type: 'ACCOUNT_SETUP_EMAIL_SENT_BY_ADMIN',
+		displayName: 'Account Setup Email Sent by Admin',
+		alertLevel: 1,
+		targetType: 'account',
+		replaceActionTypes: [],
+	};
+
+	static USER_ROLE_UPDATED_BY_ADMIN = {
+		id: 28,
+		type: 'USER_ROLE_UPDATED_BY_ADMIN',
+		displayName: 'User Role Updated by Admin',
+		alertLevel: 1,
+		targetType: 'account',
 		replaceActionTypes: [],
 	};
 
@@ -227,6 +304,12 @@ export class AuditActionType {
 			AuditActionType.SERVICE_UPDATED,
 			AuditActionType.SERVICE_DELETED,
 			AuditActionType.SERVICE_SECRET_ROTATED,
+			AuditActionType.SYSTEM_INVITE_CREATED,
+			AuditActionType.SYSTEM_INVITE_DELETED,
+			AuditActionType.USER_CREATED_BY_ADMIN,
+			AuditActionType.USER_DELETED_BY_ADMIN,
+			AuditActionType.ACCOUNT_SETUP_EMAIL_SENT_BY_ADMIN,
+			AuditActionType.USER_ROLE_UPDATED_BY_ADMIN,
 		];
 	}
 
@@ -236,6 +319,6 @@ export class AuditActionType {
 	 * @returns {AuditActionType} - The action type object.
 	 */
 	static byId(actionTypeId) {
-		return AuditActionType.all()[actionTypeId];
+		return AuditActionType.all().find((actionType) => actionType.id === actionTypeId);
 	}
 }

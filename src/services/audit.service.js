@@ -1,26 +1,94 @@
 import dataDriver from '../drivers/data.driver.js';
 
 /**
- * @description Appends an audit log entry for a given account and action type.
+ * @description Resolves a username for an account object or ID.
+ * @param {Object|String} accountOrId - The account object or ID.
+ * @returns {String|null} - The username if found.
+ */
+function resolveAccountName(accountOrId) {
+	if (accountOrId && typeof accountOrId === 'object' && accountOrId.username) return accountOrId.username;
+	const id = accountOrId && typeof accountOrId === 'object' ? accountOrId.id : accountOrId;
+	if (!id) return null;
+	return dataDriver.getAccountWithId(id)?.username ?? null;
+}
+
+/**
+ * @description Resolves the target type, ID and name for an audit log entry.
+ * @param {Object} sourceAccount - The source account object.
+ * @param {Object} actionType - The audit action type.
+ * @param {String|Object|null} target - Optional explicit target ID or {type, id, name}.
+ * @param {String|null} targetName - Optional explicit target name.
+ * @returns {{targetType: String, targetId: String|null, targetName: String|null}} - The resolved target.
+ */
+function resolveTarget(sourceAccount, actionType, target, targetName) {
+	const defaultType = actionType.targetType ?? 'account';
+	const isExplicitTarget =
+		target &&
+		typeof target === 'object' &&
+		!Array.isArray(target) &&
+		(target.id !== undefined || target.type !== undefined);
+
+	if (isExplicitTarget) {
+		const targetType = target.type ?? defaultType;
+		const targetId = target.id != null ? String(target.id) : null;
+		const name =
+			targetName ?? target.name ?? (targetType === 'account' && targetId ? resolveAccountName(targetId) : null);
+		return { targetType, targetId, targetName: name ?? null };
+	}
+	if (typeof target === 'string' || typeof target === 'number') {
+		const targetId = String(target);
+		const name = targetName ?? (defaultType === 'account' ? resolveAccountName(targetId) : null);
+		return { targetType: defaultType, targetId, targetName: name ?? null };
+	}
+	if (defaultType === 'account') {
+		return {
+			targetType: 'account',
+			targetId: sourceAccount.id,
+			targetName: targetName ?? resolveAccountName(sourceAccount),
+		};
+	}
+	return { targetType: defaultType, targetId: null, targetName: targetName ?? null };
+}
+
+/**
+ * @description Appends an audit log entry for a given source account and action type.
  * If the account is null, the function returns early.
- * If an entry for the action type already exists, it increments the count;
+ * If an entry for the action type already exists for the same source and target, it increments the count;
  * otherwise, it inserts a new log entry. It also deletes any log entries
  * that match the replaceActionTypes specified in the actionType.
- * @param {Account} account - The account object containing account details.
+ * @param {Account} account - The source account object containing account details.
  * @param {AuditActionType} actionType - The type of action being logged.
+ * @param {String|Object|null} [target] - Optional target ID or {type, id, name}.
+ * @param {String|null} [targetName] - Optional target name snapshot.
  */
-function appendAuditLog(account, actionType) {
+function appendAuditLog(account, actionType, target = null, targetName = null) {
 	if (account == null) return;
-	if (!dataDriver.incrementAuditLogCountTimeBased(account.id, actionType))
-		dataDriver.insertAuditLogEntry(account.id, actionType);
+	const resolved = resolveTarget(account, actionType, target, targetName);
+	if (
+		!dataDriver.incrementAuditLogCountTimeBased(
+			account.id,
+			actionType,
+			resolved.targetType,
+			resolved.targetId,
+			resolved.targetName
+		)
+	) {
+		dataDriver.insertAuditLogEntry(
+			account.id,
+			actionType,
+			resolved.targetType,
+			resolved.targetId,
+			resolved.targetName
+		);
+	}
 	actionType.replaceActionTypes.forEach((replaceAction) => {
-		dataDriver.deleteAuditLogEntriesTimeBased(account.id, replaceAction);
+		dataDriver.deleteAuditLogEntriesTimeBased(account.id, replaceAction, resolved.targetType, resolved.targetId);
 	});
 }
 
 /**
- * @description Retrieves the audit log for a specific account and action type since a given date.
- * @param {ObjeAccountct} account - The account object containing account details.
+ * @description Retrieves the audit log for a specific target account and action type since a given date.
+ * @param {Account} account - The account object containing account details.
  * @param {AuditActionType} actionType - The type of action for which the log is retrieved.
  * @param {Number|null} since - The time in seconds from which to retrieve logs. Null or 0 to receive all logs.
  * @returns {Array<Object>} - An array of audit log entries.
@@ -30,7 +98,7 @@ function getAuditLog(account, actionType, since) {
 }
 
 /**
- * @description Retrieves the full audit log for a specific account since a given date.
+ * @description Retrieves the full audit log targeting a specific account since a given date.
  * @param {Account} account - The account object containing account details.
  * @param {Number|null} since - The time in seconds from which to retrieve logs. Null or 0 to receive all logs.
  * @returns {Array<Object>} - An array of full audit log entries.
@@ -40,7 +108,7 @@ function getFullAuditLog(account, since) {
 }
 
 /**
- * @description Retrieves the first entry of the full audit log for a specific account.
+ * @description Retrieves the first entry of the full audit log targeting a specific account.
  * @param {Account} account - The account object containing account details.
  * @returns {Object|null} - The first audit log entry or null if no entries exist.
  */
@@ -49,7 +117,7 @@ function getFirstEntryFullAuditLog(account) {
 }
 
 /**
- * @description Retrieves the total sum of counts of audit log entries for a specific account and action type since a given date.
+ * @description Retrieves the total sum of counts of audit log entries targeting a specific account and action type since a given date.
  * @param {Account} account - The account object containing account details.
  * @param {AuditActionType} actionType - The type of action for which the count is retrieved.
  * @param {Number|null} since - The time in seconds from which to sum counts. Null or 0 to sum all counts.
@@ -59,10 +127,29 @@ function getAuditLogCount(account, actionType, since) {
 	return dataDriver.sumAuditLogCounts(account.id, actionType, since);
 }
 
+/**
+ * @description Retrieves the full system audit log since a given date.
+ * @param {Number|null} since - The time in seconds from which to retrieve logs.
+ * @returns {Array<Object>} - An array of system audit log entries.
+ */
+function getSystemFullAuditLog(since) {
+	return dataDriver.getSystemFullAuditLog(since);
+}
+
+/**
+ * @description Retrieves the first entry of the system audit log.
+ * @returns {Object|null} - The first system audit log entry or null if no entries exist.
+ */
+function getFirstEntryFullSystemAuditLog() {
+	return dataDriver.getFirstEntryFullSystemAuditLog();
+}
+
 export default {
 	appendAuditLog,
 	getAuditLog,
 	getFullAuditLog,
 	getAuditLogCount,
 	getFirstEntryFullAuditLog,
+	getSystemFullAuditLog,
+	getFirstEntryFullSystemAuditLog,
 };

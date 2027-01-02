@@ -187,6 +187,13 @@ export default (app) => {
 	app.get('/account/2fa/add', middlewares, dashboardController.accountAdd2fa);
 	app.get('/account/password', middlewares, dashboardController.accountChangePassword);
 	app.get('/account/audit-log', middlewares, ownAccountAuditLogValidations, dashboardController.auditLog);
+	app.get(
+		'/system/audit-log',
+		middlewares,
+		generateCheckUserPermission(Permission.VIEW_SYSTEM_AUDIT_LOG),
+		ownAccountAuditLogValidations,
+		dashboardController.systemAuditLog
+	);
 
 	app.post('/account/2fa/set', middlewares, ownAccountSet2faValidations, dashboardController.accountChange2faPost);
 	app.post(

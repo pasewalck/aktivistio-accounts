@@ -75,6 +75,17 @@
 		"service_list": {
 			"add": "Add New Service"
 		},
+		"system_audit": {
+			"source": "Source",
+			"target": "Target",
+			"unknown": "Unknown",
+			"deleted": "Deleted",
+			"empty": "No system audit log entries found.",
+			"target_type_account": "User account",
+			"target_type_service": "Service",
+			"target_type_invite": "Invite",
+			"target_type_system": "System"
+		},
 		"invite": {
 			"title": "Your Invite Codes",
 			"generate": "Generate Invite Code",
@@ -310,7 +321,9 @@
 		},
 		"audit_log": {
 			"entries_since": "Audit log entries since %s weeks.",
-			"view_more": "View more entries."
+			"view_more": "View more entries.",
+			"no_more_entries": "No more entries exist.",
+			"retention_notice": "Old audit log entries are automatically deleted after %s days."
 		},
 		"id": {
 			"format_invalid": "ID is not in a valid format",
@@ -333,6 +346,7 @@
 		"recovery_email_sent": "Recovery Email sent",
 		"recovery": "Password Recovery",
 		"manage_service": "Manage Services",
+		"system_audit_log": "System Audit Log",
 		"invite_codes": "Invite Codes",
 		"authorize": "Authorization Required",
 		"advanced": "Advanced",
@@ -702,7 +716,8 @@
 			"users": "Users",
 			"invites": "Invites",
 			"services": "Services",
-			"encryption": "Encryption"
+			"encryption": "Encryption",
+			"system_audit_log": "System Audit"
 		},
 		"language": {
 			"info": {

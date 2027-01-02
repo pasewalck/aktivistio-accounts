@@ -66,7 +66,7 @@ describe('shared.controller', () => {
 
 			await sharedController.loginPost(req, res);
 
-			expect(auditService.appendAuditLog).toHaveBeenCalledWith({ id: 'acc1' }, AuditActionType.LOGIN_FAIL, req);
+			expect(auditService.appendAuditLog).toHaveBeenCalledWith({ id: 'acc1' }, AuditActionType.LOGIN_FAIL);
 			expect(sharedRenderer.login).toHaveBeenCalledWith(
 				res,
 				undefined,
@@ -107,11 +107,7 @@ describe('shared.controller', () => {
 
 			await sharedController.loginPost(req, res);
 
-			expect(auditService.appendAuditLog).toHaveBeenCalledWith(
-				{ id: 'acc1' },
-				AuditActionType.LOGIN_SUCCESS,
-				req
-			);
+			expect(auditService.appendAuditLog).toHaveBeenCalledWith({ id: 'acc1' }, AuditActionType.LOGIN_SUCCESS);
 			expect(setProviderSession).toHaveBeenCalledWith(expect.any(Object), req, res, { accountId: 'acc1' });
 			expect(res.redirect).toHaveBeenCalled();
 		});
@@ -172,11 +168,7 @@ describe('shared.controller', () => {
 			await sharedController.loginSecondFactorPost(req, res);
 
 			expect(setProviderSession).toHaveBeenCalledWith(expect.any(Object), req, res, { accountId: 'acc1' });
-			expect(auditService.appendAuditLog).toHaveBeenCalledWith(
-				{ id: 'acc1' },
-				AuditActionType.LOGIN_SUCCESS,
-				req
-			);
+			expect(auditService.appendAuditLog).toHaveBeenCalledWith({ id: 'acc1' }, AuditActionType.LOGIN_SUCCESS);
 		});
 
 		it('should throw error if 2FA token is invalid', async () => {

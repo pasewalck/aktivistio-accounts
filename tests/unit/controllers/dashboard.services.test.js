@@ -39,7 +39,12 @@ describe('dashboard.controller services', () => {
 
 			expect(dashboardRenderer.serviceSecret).toHaveBeenCalledWith(req, res, 'c1', 'secret-value');
 			expect(res.redirect).not.toHaveBeenCalled();
-			expect(auditService.appendAuditLog).toHaveBeenCalledWith(req.account, AuditActionType.SERVICE_CREATED, req);
+			expect(auditService.appendAuditLog).toHaveBeenCalledWith(
+				req.account,
+				AuditActionType.SERVICE_CREATED,
+				'c1',
+				null
+			);
 		});
 
 		it('redirects to the edit page for public clients', async () => {
@@ -183,7 +188,12 @@ describe('dashboard.controller services', () => {
 			await dashboardController.serviceEditSavePost(req, res);
 
 			expect(oidcClientService.update).toHaveBeenCalledWith('c1', req.body);
-			expect(auditService.appendAuditLog).toHaveBeenCalledWith(req.account, AuditActionType.SERVICE_UPDATED, req);
+			expect(auditService.appendAuditLog).toHaveBeenCalledWith(
+				req.account,
+				AuditActionType.SERVICE_UPDATED,
+				'c1',
+				null
+			);
 			expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining('services/edit/c1'));
 		});
 
@@ -213,7 +223,8 @@ describe('dashboard.controller services', () => {
 			expect(auditService.appendAuditLog).toHaveBeenCalledWith(
 				req.account,
 				AuditActionType.SERVICE_SECRET_ROTATED,
-				req
+				'c1',
+				null
 			);
 			expect(dashboardRenderer.serviceSecret).toHaveBeenCalledWith(req, res, 'c1', 'rotated-secret');
 		});
@@ -289,13 +300,19 @@ describe('dashboard.controller services', () => {
 		it('removes the service and redirects on success', async () => {
 			vi.mocked(validationResult).mockResolvedValue({ isEmpty: () => true });
 			vi.mocked(matchedData).mockResolvedValue({ id: 'c1' });
+			oidcClientService.findForAdmin.mockReturnValue(existingClient());
 
 			const req = makeReq({ params: { id: 'c1' }, body: {}, account: { id: 'a1' } });
 			const res = makeRes();
 			await dashboardController.serviceEditDeletePost(req, res);
 
 			expect(oidcClientService.remove).toHaveBeenCalledWith('c1');
-			expect(auditService.appendAuditLog).toHaveBeenCalledWith(req.account, AuditActionType.SERVICE_DELETED, req);
+			expect(auditService.appendAuditLog).toHaveBeenCalledWith(
+				req.account,
+				AuditActionType.SERVICE_DELETED,
+				'c1',
+				'Old Name'
+			);
 			expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining('services'));
 		});
 	});
