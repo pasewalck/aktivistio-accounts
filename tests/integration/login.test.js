@@ -15,6 +15,17 @@ vi.mock('../../src/middlewares/csrf-protection.middleware.js', () => ({
 }));
 
 describe('Login', () => {
+	it('should render the login page inside the centered layout', async () => {
+		const res = await request(app).get('/login');
+
+		expect(res.status).toBe(200);
+		expect(res.text).toContain('<!DOCTYPE html>');
+		expect(res.text).toContain(
+			'<div class="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg border border-gray-100">'
+		);
+		expect(res.text.trimEnd().endsWith('</html>')).toBe(true);
+	});
+
 	it('should login successfully with valid credentials', async () => {
 		const res = await requestWithFormData(request(app), '/login', {
 			username: 'admin',

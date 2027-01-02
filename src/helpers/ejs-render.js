@@ -9,6 +9,21 @@ const MAX_INCLUDE_DEPTH = 50;
 const ensureEjsExtension = (renderPath) => (renderPath.endsWith('.ejs') ? renderPath : `${renderPath}.ejs`);
 
 /**
+ * @description Resolves a view or layout name relative to the allowed views root.
+ * @param {String} renderPath - The view path relative to the root.
+ * @param {String} root - The allowed template root directory.
+ * @returns {String} - The absolute template path.
+ */
+function resolveViewTemplate(renderPath, root) {
+	if (typeof renderPath !== 'string' || renderPath.includes('\0')) {
+		throw new Error('Invalid template path');
+	}
+
+	const relativePath = ensureEjsExtension(renderPath).replace(/^[/\\]+/, '');
+	return path.join(root, relativePath);
+}
+
+/**
  * @description Resolves a template path and ensures it stays inside the allowed root.
  * @param {String} renderPath - The path to the template.
  * @param {String} root - The allowed template root directory.
@@ -108,6 +123,65 @@ export const renderEjsFile = (renderPath, data = {}, options = {}) => {
 };
 
 /**
+ * @description Renders a template and wraps it in a layout using the safe renderer.
+ * @param {String} viewTemplate - The resolved path to the view template.
+ * @param {Object} data - The data to pass to the view and layout templates.
+ * @param {{root?: String, layout?: String|Boolean, defaultLayout?: String|Boolean}} [options] - Render options.
+ * @returns {String} - The rendered template.
+ */
+function renderEjsWithLayout(viewTemplate, data = {}, options = {}) {
+	const root = options.root || DEFAULT_VIEWS_ROOT;
+	const viewContent = renderEjsFile(viewTemplate, { ...data }, { root });
+
+	let selectedLayout = options.layout === undefined ? options.defaultLayout : options.layout;
+	if (selectedLayout === true) selectedLayout = 'layout';
+	if (selectedLayout === false || selectedLayout === null || selectedLayout === undefined) {
+		return viewContent;
+	}
+
+	const layoutTemplate = resolveViewTemplate(selectedLayout, root);
+	return renderEjsFile(layoutTemplate, { ...data, body: viewContent }, { root });
+}
+
+/**
+ * @description Creates an Express-compatible EJS view engine that renders views with layouts.
+ * @param {{viewsPath?: String, defaultLayout?: String|Boolean}} [options] - Engine options.
+ * @returns {Function} - The Express view engine callback.
+ */
+export function createEjsViewEngine(options = {}) {
+	const resolvedViewsPath = path.resolve(options.viewsPath || DEFAULT_VIEWS_ROOT);
+	const { defaultLayout } = options;
+
+	return (filePath, locals = {}, callback) => {
+		if (typeof callback !== 'function') {
+			throw new TypeError('View engine callback must be a function');
+		}
+
+		const source = locals && typeof locals === 'object' ? locals : {};
+		const data = {};
+
+		for (const key of Object.keys(source)) {
+			if (key === 'layout' || key === '_locals' || key === 'settings' || key === 'cache') continue;
+			data[key] = source[key];
+		}
+
+		let html;
+		try {
+			html = renderEjsWithLayout(filePath, data, {
+				root: resolvedViewsPath,
+				layout: source.layout,
+				defaultLayout,
+			});
+		} catch (error) {
+			callback(error);
+			return;
+		}
+
+		callback(null, html);
+	};
+}
+
+/**
  * @description Creates an emulated EJS rendering function that supports layouts.
  * @param {String} layout - The path to the layout file (default is "/layouts/main").
  * @param {String} viewsPath - The base path for the views directory (default is "./src/views").
@@ -124,14 +198,11 @@ export async function emulatedEjs(layout = '/layouts/main', viewsPath = DEFAULT_
 		 * @returns {Promise<String>} - Promise for the rendered layout with the view content as string.
 		 */
 		render: async (renderPath, data) => {
-			// Construct full paths for the layout and view templates
-			const layoutTemplate = path.join(resolvedViewsPath, layout);
-			const viewTemplate = path.join(resolvedViewsPath, renderPath);
-
-			// Render the view template and pass its content to the layout. Render layout and return it
-			const viewContent = renderEjsFile(viewTemplate, { ...data }, { root: resolvedViewsPath });
-
-			return renderEjsFile(layoutTemplate, { ...data, body: viewContent }, { root: resolvedViewsPath });
+			const viewTemplate = resolveViewTemplate(renderPath, resolvedViewsPath);
+			return renderEjsWithLayout(viewTemplate, data, {
+				root: resolvedViewsPath,
+				layout,
+			});
 		},
 	};
 }

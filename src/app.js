@@ -1,6 +1,5 @@
 import express from 'express';
 import path from 'path';
-import expressLayouts from 'express-ejs-layouts';
 import cookieParser from 'cookie-parser';
 import i18n from 'i18n';
 
@@ -19,6 +18,7 @@ import provider from './helpers/oidc/provider.js';
 import langController from './controllers/lang.controller.js';
 import errorsMiddleware from './middlewares/errors.middleware.js';
 import logger from './helpers/logger.js';
+import { createEjsViewEngine } from './helpers/ejs-render.js';
 import secretService from './services/secret.service.js';
 import env from './helpers/env.js';
 import { warnMissingConfigurationFiles } from './helpers/configuration-files.js';
@@ -102,10 +102,17 @@ app.use(i18n.init);
 logger.debug('Initializing express views and layouts');
 
 // Set up view engine and layout
-app.set('views', path.join(__dirname, 'views'));
-app.use(expressLayouts);
-app.set('view engine', 'ejs');
+const viewsPath = path.join(__dirname, 'views');
+app.set('views', viewsPath);
 app.set('layout', './layouts/main');
+app.engine(
+	'ejs',
+	createEjsViewEngine({
+		viewsPath,
+		defaultLayout: app.get('layout'),
+	})
+);
+app.set('view engine', 'ejs');
 
 logger.debug('Initializing middlewares');
 
