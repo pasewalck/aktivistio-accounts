@@ -38,6 +38,7 @@ export default {
 					...client,
 					client_uri: isValidClientUrl(client.client_uri) ? client.client_uri : null,
 					initiate_login_uri: isValidClientUrl(client.initiate_login_uri) ? client.initiate_login_uri : null,
+					logo_uri: isValidClientUrl(client.logo_uri) ? client.logo_uri : null,
 				})),
 		});
 	},
@@ -85,16 +86,23 @@ export default {
 			if (typeof value === 'string') return value;
 			return '';
 		};
+		const formatAdvanced = (value) => {
+			if (typeof value === 'string') {
+				try {
+					return JSON.stringify(JSON.parse(value), null, 2);
+				} catch {
+					return value;
+				}
+			}
+			return JSON.stringify(value ?? {}, null, 2);
+		};
 		const viewFormData = {
 			...formData,
 			grant_types: toListText(formData.grant_types ?? ['authorization_code']),
 			response_types: toListText(formData.response_types ?? ['code']),
 			redirect_uris: toListText(formData.redirect_uris),
 			post_logout_redirect_uris: toListText(formData.post_logout_redirect_uris),
-			advanced:
-				typeof formData.advanced === 'string'
-					? formData.advanced
-					: JSON.stringify(formData.advanced ?? {}, null, 2),
+			advanced: formatAdvanced(formData.advanced),
 			hasSecret: Boolean(formData.hasSecret),
 		};
 

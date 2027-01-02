@@ -33,6 +33,16 @@
                     }) %>
                 </div>
 
+                <div class="max-w-2xl">
+                    <%- include("../../partials/form/input/input-textarea.ejs", {
+                        textarea: {
+                            label: __('admin.service.description'),
+                            name: "description",
+                            id: "description"
+                        }
+                    }) %>
+                </div>
+
                 <div class="max-w-md">
                     <%- include("../../partials/form/input/input-select.ejs", {
                         select: {
@@ -163,7 +173,8 @@
                         textarea: {
                             label: __('admin.service.advanced'),
                             name: "advanced",
-                            id: "advanced"
+                            id: "advanced",
+                            rows: 2
                         }
                     }) %>
                     <p class="mt-1 text-xs text-gray-500"><%= __('admin.service.advanced_hint') %></p>

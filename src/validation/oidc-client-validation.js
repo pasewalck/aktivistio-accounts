@@ -12,6 +12,7 @@ export const ALLOWED_RESPONSE_TYPES = new Set(['code']);
 export const MANAGED_CLIENT_FIELDS = new Set([
 	'client_id',
 	'client_name',
+	'description',
 	'client_secret',
 	'client_secret_expires_at',
 	'application_type',
@@ -29,6 +30,7 @@ export const MANAGED_CLIENT_FIELDS = new Set([
 
 const MAX_LIST_LENGTH = 20;
 const MAX_ADVANCED_LENGTH = 10000;
+const MAX_DESCRIPTION_LENGTH = 500;
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
 const FORBIDDEN_ADVANCED_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
@@ -174,6 +176,18 @@ export function validateClientInput(input = {}, { isUpdate = false, currentClien
 	if (!clientName) errors.client_name = 'validation.oidc_client.client_name_required';
 	else if (clientName.length > 128) errors.client_name = 'validation.oidc_client.client_name_invalid';
 
+	let description = null;
+	if (source.description !== undefined && source.description !== null && typeof source.description !== 'string') {
+		errors.description = 'validation.oidc_client.description_invalid';
+	} else if (typeof source.description === 'string') {
+		const trimmedDescription = source.description.trim();
+		if (trimmedDescription.length > MAX_DESCRIPTION_LENGTH) {
+			errors.description = 'validation.oidc_client.description_invalid';
+		} else if (trimmedDescription) {
+			description = trimmedDescription;
+		}
+	}
+
 	const applicationType =
 		typeof source.application_type === 'string' && source.application_type.trim()
 			? source.application_type.trim()
@@ -262,6 +276,7 @@ export function validateClientInput(input = {}, { isUpdate = false, currentClien
 		data: {
 			client_id: clientId,
 			client_name: clientName,
+			description,
 			application_type: applicationType,
 			token_endpoint_auth_method: authMethod,
 			grant_types: grantTypes,

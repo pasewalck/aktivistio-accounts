@@ -478,6 +478,7 @@ export default {
 		dashboardRenderer.manageService(req, res, null, {
 			client_id: '',
 			client_name: '',
+			description: '',
 			application_type: 'web',
 			token_endpoint_auth_method: 'client_secret_basic',
 			grant_types: ['authorization_code'],
