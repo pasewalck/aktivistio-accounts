@@ -472,8 +472,12 @@ export default {
 		if (!errors.isEmpty()) {
 			return dashboardRenderer.advancedEncryption(req, res, data, errors.mapped());
 		}
+		const existingSlotIds = new Set(getKeysSlots().map((slot) => slot.idIndex));
 		if (addKeySlot(data.password, data.name, data.passwordCurrent)) {
-			const addedSlot = getKeysSlots().at(-1);
+			const keySlots = getKeysSlots();
+			const addedSlot =
+				keySlots.find((slot) => !existingSlotIds.has(slot.idIndex)) ??
+				keySlots.find((slot) => slot.name === data.name);
 			auditService.appendAuditLog(
 				req.account,
 				AuditActionType.KEYSLOT_ADDED,

@@ -112,10 +112,12 @@ describe('dashboard.controller advanced encryption', () => {
 				name: 'My Keyslot',
 				passwordCurrent: 'current-password',
 			});
-			vi.mocked(getKeysSlots).mockReturnValue([
-				{ idIndex: 0, name: 'Primary' },
-				{ idIndex: 1, name: 'My Keyslot' },
-			]);
+			vi.mocked(getKeysSlots)
+				.mockReturnValueOnce([{ idIndex: 0, name: 'Primary' }])
+				.mockReturnValue([
+					{ idIndex: 1, name: 'My Keyslot' },
+					{ idIndex: 0, name: 'Primary' },
+				]);
 			addKeySlot.mockReturnValue(true);
 
 			await dashboardController.advancedEncryptionAddPost(req, res);

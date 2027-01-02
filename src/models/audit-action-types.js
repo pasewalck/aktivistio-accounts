@@ -270,6 +270,14 @@ export class AuditActionType {
 		replaceActionTypes: [],
 	};
 
+	static UNKNOWN = {
+		id: -1,
+		type: 'UNKNOWN',
+		alertLevel: 0,
+		targetType: 'system',
+		replaceActionTypes: [],
+	};
+
 	/**
 	 * @description Get all defined action types as an array.
 	 * @returns {Array<Object>} - An array of all action type objects.
@@ -313,9 +321,9 @@ export class AuditActionType {
 	/**
 	 * @description Retrieve a specific AuditActionType by its Id.
 	 * @param {number} actionTypeId - The ID of the action type.
-	 * @returns {AuditActionType} - The action type object.
+	 * @returns {AuditActionType} - The action type object, or the UNKNOWN fallback.
 	 */
 	static byId(actionTypeId) {
-		return AuditActionType.all().find((actionType) => actionType.id === actionTypeId);
+		return AuditActionType.all().find((actionType) => actionType.id === actionTypeId) ?? AuditActionType.UNKNOWN;
 	}
 }

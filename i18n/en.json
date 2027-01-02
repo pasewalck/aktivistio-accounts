@@ -370,7 +370,8 @@
 			"ACCOUNT_SETUP_EMAIL_SENT_BY_ADMIN": "Account Setup Email Sent by Admin",
 			"USER_ROLE_UPDATED_BY_ADMIN": "User Role Updated by Admin",
 			"KEYSLOT_ADDED": "Database Encryption Key Slot Added",
-			"KEYSLOT_REMOVED": "Database Encryption Key Slot Removed"
+			"KEYSLOT_REMOVED": "Database Encryption Key Slot Removed",
+			"UNKNOWN": "Unknown Action"
 		}
 	},
 	"dashboard": {

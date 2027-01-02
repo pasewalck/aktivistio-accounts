@@ -370,7 +370,8 @@
 			"ACCOUNT_SETUP_EMAIL_SENT_BY_ADMIN": "Kontoeinrichtungs-E-Mail vom Administrator gesendet",
 			"USER_ROLE_UPDATED_BY_ADMIN": "Benutzerrolle vom Administrator aktualisiert",
 			"KEYSLOT_ADDED": "Verschlüsselungs-Schlüsselslot der Datenbank hinzugefügt",
-			"KEYSLOT_REMOVED": "Verschlüsselungs-Schlüsselslot der Datenbank entfernt"
+			"KEYSLOT_REMOVED": "Verschlüsselungs-Schlüsselslot der Datenbank entfernt",
+			"UNKNOWN": "Unbekannte Aktion"
 		}
 	},
 	"dashboard": {

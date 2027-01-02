@@ -468,13 +468,13 @@ export default {
 			let targetDeleted = false;
 			if (entry.targetId) {
 				if (entry.targetType === 'account') {
-					const currentName = accountsById.get(entry.targetId)?.username ?? null;
-					targetName = currentName ?? targetName;
-					if (!targetName) targetDeleted = true;
+					const account = accountsById.get(entry.targetId);
+					targetDeleted = !account;
+					if (account) targetName = account.username ?? targetName;
 				} else if (entry.targetType === 'service') {
-					const currentName = servicesById.get(entry.targetId)?.client_name ?? null;
-					targetName = currentName ?? targetName;
-					if (!targetName) targetDeleted = true;
+					const service = servicesById.get(entry.targetId);
+					targetDeleted = !service;
+					if (service) targetName = service.client_name ?? targetName;
 				}
 			}
 			const sourceDeleted = Boolean(entry.accountId) && !entry.sourceUsername;
