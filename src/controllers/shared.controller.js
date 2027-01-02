@@ -2,6 +2,7 @@ import assert from 'assert';
 import provider from '../helpers/oidc/provider.js';
 import { matchedData, validationResult } from 'express-validator';
 import { setProviderSession } from '../helpers/oidc/session.js';
+import { setSession } from '../middlewares/session.middleware.js';
 import sharedRenderer from '../renderers/shared.renderer.js';
 import accountService from '../services/account.service.js';
 import auditService from '../services/audit.service.js';
@@ -33,17 +34,6 @@ async function getInteractionDetailsNullable(req, res) {
 		// Don't log error! It is expected.
 		return undefined; // Return undefined if there is an error retrieving interaction details
 	}
-}
-
-/**
- * @description Regenerates the Express session to prevent session fixation.
- * @param {Request} req - The HTTP request object.
- */
-async function regenerateSession(req) {
-	if (typeof req.session?.regenerate !== 'function') return;
-	await new Promise((resolve, reject) => {
-		req.session.regenerate((error) => (error ? reject(error) : resolve()));
-	});
 }
 
 /**
@@ -107,19 +97,20 @@ export default {
 			if (account) {
 				// If the account has two-factor authentication enabled
 				if (accountService.twoFactorAuth.get(account) != null) {
-					await regenerateSession(req);
 					// Generate a unique token for the two-factor login session
 					let token = crypto.randomUUID();
-					req.session.twoFactorLogin = {
-						loginToken: token,
-						accountId: account.id,
-						attempts: 0,
-					};
+					await setSession(req, {
+						twoFactorLogin: {
+							loginToken: token,
+							accountId: account.id,
+							attempts: 0,
+						},
+					});
 					// Render the two-factor authentication page
 					sharedRenderer.twoFactorAuth(res, interactionDetails, token);
 				} else {
 					// If no two-factor authentication, proceed with the login
-					await regenerateSession(req);
+					await setSession(req, {});
 					await doLogin(res, req, interactionDetails, account.id);
 				}
 			} else {
@@ -165,7 +156,12 @@ export default {
 		// If there are validation errors, render the two-factor authentication page with error messages
 		if (!errors.isEmpty()) {
 			// Increment attempts stored in session
-			req.session.twoFactorLogin.attempts++;
+			await setSession(req, {
+				twoFactorLogin: {
+					...req.session.twoFactorLogin,
+					attempts: (req.session.twoFactorLogin.attempts ?? 0) + 1,
+				},
+			});
 			// Append failed second factor login to audit log
 			auditService.appendAuditLog(
 				accountService.find.withUsername(data.username),
@@ -190,8 +186,7 @@ export default {
 			// Verify the provided token against account secret
 			if (accountService.twoFactorAuth.check(account, data.token)) {
 				// If the token is valid, clear the pending 2FA state, regenerate the session and proceed with the login
-				delete req.session.twoFactorLogin;
-				await regenerateSession(req);
+				await setSession(req, {});
 				await doLogin(res, req, interactionDetails, accountId);
 			} else {
 				// If the token is invalid, throw an error
